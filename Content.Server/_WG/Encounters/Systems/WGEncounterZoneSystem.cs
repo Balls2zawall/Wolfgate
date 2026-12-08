@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.AlertLevel;
+using Content.Server._WG.AdsIncursion.Systems;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
@@ -33,6 +34,7 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private WGEncounterSystem _encounters = default!;
+    [Dependency] private WGAdsThreatScanSystem _adsThreatScan = default!;
     [Dependency] private WGCrewAlertSystem _alerts = default!;
     [Dependency] private WGCrewEscortSystem _escorts = default!;
     [Dependency] private WGCrewShipStatusSystem _status = default!;
@@ -186,7 +188,7 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
             WatchRivals(uid, encounter, ship);
             // A ship lying in wait gives itself away to nobody.
             if (ship.WarnRange > 0f || ship.AttackRange > 0f)
-                Watch(encounter, ship);
+                Watch(uid, encounter, ship);
         }
     }
 
@@ -605,7 +607,7 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
         return BerthedAtNeutral(intruder, ship.NeutralCompanies);
     }
 
-    private void Watch(WGEncounterComponent encounter, WGEncounterShipState ship)
+    private void Watch(EntityUid encounterUid, WGEncounterComponent encounter, WGEncounterShipState ship)
     {
         Forget(encounter, ship);
         ship.Strangers.Clear();
@@ -664,7 +666,7 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
 
             // An interrogating zone minds only a declared threat or an attacker, IFF or none; anyone else in the
             // warning zone is left to be asked.
-            if (ship.ZoneTargets == WGEncounterZoneTargets.Interrogate && !IsThreat(ship, intruder))
+            if (ship.ZoneTargets == WGEncounterZoneTargets.Interrogate && !IsThreat(encounterUid, encounter, ship, intruder))
             {
                 Release(encounter, ship, intruder);
                 _alerts.EndZoneWarning(ship.Grid, intruder);
@@ -782,7 +784,49 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
     /// <summary>Whether an interrogating ship has cause to fire on a vessel: it declared itself a threat, fired on the ship, or is already engaged.</summary>
     public bool IsThreat(WGEncounterShipState ship, EntityUid intruder)
     {
-        return ship.Declared.Contains(intruder) || ship.Engaged.Contains(intruder) || _alerts.IsAttacker(ship.Grid, intruder);
+        return ship.Engaged.Contains(intruder) || ship.Declared.Contains(intruder)
+            || _alerts.IsAttacker(ship.Grid, intruder);
+    }
+
+    public bool IsThreat(EntityUid encounterUid, WGEncounterComponent encounter, WGEncounterShipState ship, EntityUid intruder)
+    {
+        if (ship.Engaged.Contains(intruder))
+            return true;
+
+        var knownAdsAttacker = ship.Side == "ads" && _adsThreatScan.HasAttacked(ship.Grid, intruder);
+        if (knownAdsAttacker && (JustReboarded(intruder) || JustSeized(intruder)))
+            return true;
+
+        if (knownAdsAttacker)
+        {
+            ship.Declared.Add(intruder);
+            ship.DeclaredGraceUntil[intruder] = _timing.CurTime;
+        }
+        else if (_alerts.IsAttacker(ship.Grid, intruder))
+            return true;
+
+        if (!ship.Declared.Contains(intruder))
+            return false;
+
+        if (!ship.DeclaredGraceUntil.TryGetValue(intruder, out var until))
+            return true;
+
+        if (_timing.CurTime < until)
+            return false;
+
+        ship.DeclaredGraceUntil.Remove(intruder);
+        if (ship.Engaged.Add(intruder))
+        {
+            _alerts.EndZoneWarning(ship.Grid, intruder);
+            var key = encounter.Ships.First(pair => pair.Value == ship).Key;
+            _encounters.SetOrders(new Entity<WGEncounterComponent?>(encounterUid, encounter), key, new List<WGCrewObjective>
+            {
+                new() { Kind = WGCrewObjectiveKind.Attack, Target = GetNetEntity(intruder), Range = MathF.Max(ship.AttackRange, 1f) },
+                new() { Kind = WGCrewObjectiveKind.Hold },
+            });
+            _alerts.ReportZoneEngagement(ship.Grid, ship.Group, intruder);
+        }
+        return true;
     }
 
     /// <summary>Where a shot is now, read once a tick.</summary>

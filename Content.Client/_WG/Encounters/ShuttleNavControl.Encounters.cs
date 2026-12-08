@@ -100,6 +100,8 @@ public partial class ShuttleNavControl
                     var close = (system.GetPosition(marker) - here).Length() <= WgTagCloseRange;
                     WgBeginTag(point, point + new Vector2(10f, -54f) * UIScale, 2, always: close, key: HashCode.Combine(marker.Encounter, marker.Side));
                     WgTagLine(handle, marker.Name, UIScale * 0.8f, color);
+                    if (marker.Attacking)
+                        WgTagLine(handle, Loc.GetString("wg-encounter-marker-attacking"), UIScale * 0.7f, Color.FromHex("#ff4b4b"));
                     var rank = handle.GetDimensions(Font, marker.Name, UIScale * 0.8f).Y;
                     var width = WGEncounterRanks.Width(marker.Threat, rank);
                     if (width > 0f)
