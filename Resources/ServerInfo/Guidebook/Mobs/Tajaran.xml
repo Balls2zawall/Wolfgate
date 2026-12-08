@@ -7,9 +7,9 @@
 
   Tajara are a species of omnivorous, bipedal humanoids with features strongly resembling Terran felines.
   Their most distinguishing traits include a layer of fur, large ears atop their heads, and a tail that aids in balance.
-  They hail from the icy moon of [color=turquoise]Ahdomai[/color], only relatively recently making their debut on the galactic stage.
-  Originally a clan-centric society, Tajara endured centuries of dictatorial rule.
-  Following a civil war, their government fractured, and power returned to the clans, where it remains to this day.
+  They hail from a stellar empire named the [color=turquoise]Celestial Mandate[/color], only relatively recently making their debut on the galactic stage.
+  They are a clan-centric society, focused around major and minor houses.
+  Tajara as a species have been marked for extermination by the [color=#1e90ff]Automated Defense System[/color], and have been locked in an ongoing conflict with them for centuries.
 
   ## Mechanics
 
@@ -28,5 +28,60 @@
   ## Soft Paws
 
   This species lands softer when dropping from high altitudes. (In layman's terms, they have a higher distance where falling does not hurt or stun them.)
+
+  <!-- WOLFGATE(Species) START: add Tajaran Mandate and house lore -->
+
+  ## The Celestial Mandate
+
+  Tajara are a diverse species with a long, turbulent history shaped by genetic modification, political maneuvering, and a constant struggle for survival. They can be found throughout civilized space, though most still trace their origins to the [color=turquoise]Celestial Mandate[/color], an embattled stellar state on the fringes of civilized space in the Sagittarius Arm.
+
+  The Mandate is a federated constitutional monarchy built around a hierarchy of Great Houses. Each House contributes something essential to the state, whether strategic resources, industry, military assets, or specialized services. Great Houses oversee smaller subordinate houses, which make up much of the population.
+
+  The relatively recent introduction of faster-than-light travel, roughly a century ago, upended Tajaran culture. The technology was foreign even to the more scientifically minded Houses. It is theorized that thousands of ships may still be traveling through Tajaran space at sublight speeds, unaware that FTL travel is possible.
+
+  Most Tajaran warships are now considered outdated, and the Mandate still struggles to miniaturize FTL technology. FTL drives are usually found only aboard the newest or largest vessels, or on older ships that can be refitted to accommodate them.
+
+  ## War with the ADS
+
+  In modern times, much of Tajaran society is defined by an ongoing war against the [color=#1e90ff]Automated Defense System[/color], which has marked the entire species for extermination. The conflict has shaped nearly every aspect of contemporary Tajaran civilization, from politics and industry to traditions and culture.
+
+  ## Biology
+
+  Tajara are distinguished by their large ears, tails, prominent whiskers, and retractable claws. Centuries of widespread genetic modification have produced enormous biological variation. Modern Tajara can differ considerably in appearance, size, and physical characteristics, with many exhibiting traits far outside the norms of their original biology. Extra eyes and organs, varying numbers of digits, and even multiple tails are not uncommon.
+
+  One notable development is the specialized gene therapy used for military service within the Great Houses. Originally intended for personal guards to noble families, the treatment enhances and modifies the recipient's biological functions for combat. Those who undergo the procedure are known as Legionnaires, and each House has its own idealized Legionnaire genotype. House Aurelith's Legionnaires, for example, have four eyes.
+
+  ## Great Houses
+
+  Each Great House is known for a specialty, but none works in that field exclusively. The Ashkarat, for example, are best known for their experienced commanders, Legionnaires, and weaponry, but also build ships of their own, some rivaling the craftsmanship of House Varune.
+
+  ### House Aurelith - The Imperial House
+
+  Aurelith holds the Mandate's throne and unites the Houses through shared ties of kinship. Each elected Emperor or Empress is indoctrinated into House Aurelith, pledges loyalty to the Mandate as a whole, and severs their former familial ties. The practice makes it easier to keep unruly Houses in line and prevent subterfuge when their children are Aurelith's own.
+
+  ### House Ashkarat - The Swords of the Throne
+
+  The Ashkarat are considered the most loyal of the Great Houses and hold the most sway in matters of war. They are known for their prestigious naval academies, weapons manufacturers, Legionnaires, and private militaries, and for safeguarding imperial interests. The Ashkarat form the Mandate's main line of defense between the ADS and the Tajaran people.
+
+  ### House Othmara - The House of Commerce
+
+  Built on trade and the movement of goods across the Mandate, Othmara oversee merchant fleets, commercial holdings, and the distribution of resources between colony worlds. Centuries of nomadic maritime tradition have also given rise to privateering, smuggling, and piracy. The House has no world to call its own, frustrating other Houses that want to reach its leadership. Despite its unruly reputation, an Othmara can be trusted to honor a deal.
+
+  ### House Varune - The House of Architects
+
+  Renowned for legendary shipwrights and impressively efficient shipyards, Varune are responsible for much of the Mandate's infrastructure and naval construction. The House is concerned with the practical application of engineering, emphasizing durability, reliability, and maintainability in contrast with House Sahadri.
+
+  ### House Sahadri - The House of Progress
+
+  Sahadri dedicate themselves to scientific advancement, technological research, and innovation. They are responsible for breakthrough technologies and creative solutions to the problems facing Tajaran society. Their relationship with Varune is often contentious: Sahadri view Varune's reliance on proven designs as stagnant.
+
+  ### House Thesarri - The House of the Hearth
+
+  Associated with medicine, hospitality, and agriculture, Thesarri oversee much of the Mandate's civilian welfare. They put the care of their fellow Tajara above all else, and are second to none in their ferocity when provoked. It is said that even Ashkarat Legionnaires would not think to cross a Thesarri scorned.
+
+  ### House Iskareth - The House of Intrigue
+
+  Iskareth focus on the Mandate's inner political machinery, serving as advisors, negotiators, bureaucrats, and intermediaries. They cultivate influence in the Imperial court, and have a reputation for knowing considerably more than they let on.
+  <!-- WOLFGATE END -->
 
 </Document>
