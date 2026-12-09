@@ -35,7 +35,8 @@ stolen hull after ten minutes.
 Every ADS zone interrogates (`zoneTargets: Interrogate`, `WGEncounterInterrogationSystem` in `Encounters`): each
 unknown crewed player ship in a warning zone is hailed and scanned before it is asked whether it is a threat.
 `WGAdsThreatScanSystem` registers ordered scan rules with a detector, result line, scan duration and engagement grace;
-Tajaran life signs are the first rule. A match plays a scan line, reports the result, then declares the vessel after
+Tajaran life signs are the first rule, followed by living xenos and Chimeras under a generic hostile-lifeform result.
+A match plays a scan line, reports the result, then declares the vessel after
 the configured grace. A clear scan is followed by the question and YES/NO choices. Attackers are remembered
 round-wide, while each ADS grid separately remembers which vessels attacked it. That same grid attacks its known
 attacker on warning-zone entry without another hail; other ADS ships hail and scan first, then declare a known

@@ -4,10 +4,13 @@ using System.Linq;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Shared._WG.Xenonids;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Tag;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.AdsIncursion.Systems;
 
@@ -24,10 +27,12 @@ public sealed class WGAdsThreatScanSystem : EntitySystem
 {
     private const string TajaranSpecies = "Tajaran";
     private const string AdsSide = "ads";
+    private static readonly ProtoId<TagPrototype> ChimeraTag = "Chimera";
 
     public static readonly TimeSpan DefaultScanDuration = TimeSpan.FromSeconds(1);
 
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private TagSystem _tags = default!;
     [Dependency] private WGCrewAlertSystem _alerts = default!;
 
     private readonly List<WGAdsThreatScanRule> _rules = new();
@@ -42,6 +47,12 @@ public sealed class WGAdsThreatScanSystem : EntitySystem
             "Tajaran",
             HasLivingTajaranAboard,
             "wg-ads-zone-hail-tajaran",
+            DefaultScanDuration,
+            TimeSpan.FromSeconds(5)));
+        Register(new WGAdsThreatScanRule(
+            "HostileLifeform",
+            HasLivingHostileLifeformAboard,
+            "wg-ads-zone-hail-hostile-lifeform",
             DefaultScanDuration,
             TimeSpan.FromSeconds(5)));
     }
@@ -106,6 +117,25 @@ public sealed class WGAdsThreatScanSystem : EntitySystem
         while (query.MoveNext(out var uid, out var humanoid, out var xform))
         {
             if (xform.GridUid == grid && humanoid.Species.Id == TajaranSpecies && _mobState.IsAlive(uid))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool HasLivingHostileLifeformAboard(EntityUid grid)
+    {
+        var xenos = EntityQueryEnumerator<XenoComponent, TransformComponent>();
+        while (xenos.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid == grid && _mobState.IsAlive(uid))
+                return true;
+        }
+
+        var tagged = EntityQueryEnumerator<TagComponent, TransformComponent>();
+        while (tagged.MoveNext(out var uid, out var tags, out var xform))
+        {
+            if (xform.GridUid == grid && _tags.HasTag(tags, ChimeraTag) && _mobState.IsAlive(uid))
                 return true;
         }
 

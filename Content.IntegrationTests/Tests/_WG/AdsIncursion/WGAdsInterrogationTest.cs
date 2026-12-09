@@ -228,18 +228,21 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
         await Cleanup(scene);
     }
 
-    /// <summary>A living Tajaran aboard a ship is identified by the ADS hail, then engaged after a short grace period.</summary>
-    [Test]
-    public async Task TajaranIsAutomaticallyDeclaredThreat()
+    /// <summary>A living Tajaran, xeno or Chimera aboard a ship is identified by the ADS hail, then engaged after a short grace period.</summary>
+    [TestCase("MobTajaran", "wg-ads-zone-hail-tajaran")]
+    [TestCase("CMXenoDrone", "wg-ads-zone-hail-hostile-lifeform")]
+    [TestCase("MobLetoferolHorror", "wg-ads-zone-hail-hostile-lifeform")]
+    [TestCase("MobLetoferolBeast", "wg-ads-zone-hail-hostile-lifeform")] // Even the mobs aren't safe teehee
+    public async Task LifeformIsAutomaticallyDeclaredThreat(string prototype, string resultLine)
     {
         var scene = await Setup();
         await Server.WaitAssertion(() =>
             Server.System<SharedTransformSystem>().SetWorldPosition(scene.PlayerShip, At - new Vector2(500f, 0f)));
 
-        EntityUid tajaran = default;
+        EntityUid lifeform = default;
         await Server.WaitAssertion(() =>
         {
-            tajaran = SEntMan.SpawnEntity("MobTajaran", new EntityCoordinates(scene.PlayerShip, new Vector2(0.5f, 0.5f)));
+            lifeform = SEntMan.SpawnEntity(prototype, new EntityCoordinates(scene.PlayerShip, new Vector2(0.5f, 0.5f)));
         });
 
         var hailing = Server.System<HailingSystem>();
@@ -250,7 +253,7 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
             hailing.Answer(scene.Helm, SPlayer, true);
 
             var hail = SEntMan.GetComponent<HailConsoleComponent>(scene.Helm);
-            Assert.That(hail.Options, Is.Empty, "The ADS does not offer a choice after detecting a Tajaran.");
+            Assert.That(hail.Options, Is.Empty, "The ADS does not offer a choice after detecting a hostile lifeform.");
             Assert.That(hail.Log.Where(line => !line.Own).Select(line => line.Text).ToArray(),
                 Is.EqualTo(new[] { Loc.GetString("wg-ads-zone-hail-scanning") }));
             Assert.That(scene.Ship.Declared, Does.Not.Contain(scene.PlayerShip), "A scan has not declared its result yet.");
@@ -258,7 +261,7 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
 
         await WaitUntilServer(() =>
             SEntMan.GetComponent<HailConsoleComponent>(scene.Helm).Log.Any(line =>
-                !line.Own && line.Text == Loc.GetString("wg-ads-zone-hail-tajaran")), 180);
+                !line.Own && line.Text == Loc.GetString(resultLine)), 180);
         await Server.WaitAssertion(() =>
         {
             var hail = SEntMan.GetComponent<HailConsoleComponent>(scene.Helm);
@@ -266,13 +269,13 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
                 Is.EqualTo(new[]
                 {
                     Loc.GetString("wg-ads-zone-hail-scanning"),
-                    Loc.GetString("wg-ads-zone-hail-tajaran"),
+                    Loc.GetString(resultLine),
                 }));
             Assert.That(scene.Ship.Declared, Does.Contain(scene.PlayerShip), "The matching scan result declares the vessel a threat.");
         });
 
         await WaitUntilServer(() => hailing.GetState(scene.Helm) == null, 600);
-        await Server.WaitAssertion(() => AssertLeftAlone(scene, "After the hail closes, during the Tajaran grace period"));
+        await Server.WaitAssertion(() => AssertLeftAlone(scene, "After the hail closes, during the scan grace period"));
         await RunSeconds(2);
         await Server.WaitAssertion(() =>
         {
@@ -287,7 +290,7 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
         await RunSeconds(2);
         await PoolManager.WaitUntil(Client, () =>
             Client.System<WGEncounterMarkerClientSystem>().Markers.Any(marker => marker.Grid == markerGrid && marker.Attacking), 180);
-        await Server.WaitPost(() => SEntMan.DeleteEntity(tajaran));
+        await Server.WaitPost(() => SEntMan.DeleteEntity(lifeform));
         await Cleanup(scene);
     }
 
