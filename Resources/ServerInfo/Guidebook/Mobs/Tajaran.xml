@@ -1,4 +1,5 @@
 <Document>
+  <!-- WOLFGATE(Species): pluralize the Tajaran guidebook heading -->
   # Tajarans
 
   <Box>
@@ -9,7 +10,8 @@
   Their most distinguishing traits include a layer of fur, large ears atop their heads, and a tail that aids in balance.
   They hail from a stellar empire named the [color=turquoise]Celestial Mandate[/color], only relatively recently making their debut on the galactic stage.
   They are a clan-centric society, focused around major and minor houses.
-  Tajara as a species have been marked for extermination by the [color=#1e90ff]Automated Defense System[/color], and have been locked in an ongoing conflict with them for centuries.
+  <!-- WOLFGATE(Species): clarify ADS scans and closed-storage counterplay -->
+  Tajara as a species have been marked for extermination by the [color=#ec3a3a]Automated Defense System[/color]. When an ADS scan detects a living Tajara aboard a vessel, it declares that vessel hostile automatically, and engages after its grace period. A Tajara hidden inside a closed locker or crate can escape detection.
 
   ## Mechanics
 
@@ -29,11 +31,13 @@
 
   This species lands softer when dropping from high altitudes. (In layman's terms, they have a higher distance where falling does not hurt or stun them.)
 
-  <!-- WOLFGATE(Species) START: add Tajaran Mandate and house lore -->
+  <!-- WOLFGATE(Species): add the Tajaran empire and house lore -->
   ## Lore (subject to change, WIP)
 
+  <!-- WOLFGATE(Species): add the Tajaran lore overview -->
   Tajarans are a diverse species, with a long, turbulent history shaped by gene-modding, political maneuvering, and a constant struggle for survival. They can be found throughout civilized space, but the majority still originate from the [color=turquoise]Celestial Mandate[/color], an embattled stellar state on the fringes of civilized space in the Sagittarius arm.
 
+  <!-- WOLFGATE(Species) START: add Tajaran Mandate and house lore -->
   In modern times, much of Tajaran society is defined by an ongoing war against the [color=#1e90ff]Automated Defense System[/color], which has marked the entire species for extermination. This conflict has since shaped nearly every aspect of their contemporary civilization, from politics, to industry, to traditions and culture.
 
   ## The Celestial Mandate

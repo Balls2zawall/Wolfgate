@@ -20,8 +20,11 @@ using Content.Shared._WG.Hailing;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Roles;
 using Content.Shared.Shuttles.Components;
+using Content.Shared.Storage.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
@@ -291,6 +294,65 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
         await PoolManager.WaitUntil(Client, () =>
             Client.System<WGEncounterMarkerClientSystem>().Markers.Any(marker => marker.Grid == markerGrid && marker.Attacking), 180);
         await Server.WaitPost(() => SEntMan.DeleteEntity(lifeform));
+        await Cleanup(scene);
+    }
+
+    /// <summary>Critical Tajara, xenos and Chimera count as detected lifeforms, but dead ones do not.</summary>
+    [Test]
+    public async Task CriticalLifeformsAreDetectedAndDeadOnesIgnored()
+    {
+        var scene = await Setup();
+        await Server.WaitAssertion(() =>
+        {
+            var scan = Server.System<WGAdsThreatScanSystem>();
+            var mobState = Server.System<MobStateSystem>();
+            foreach (var (prototype, rule) in new[]
+                     {
+                         ("MobTajaran", "Tajaran"),
+                         ("CMXenoDrone", "HostileLifeform"),
+                         ("MobLetoferolHorror", "HostileLifeform"),
+                     })
+            {
+                var lifeform = SEntMan.SpawnEntity(prototype,
+                    new EntityCoordinates(scene.PlayerShip, new Vector2(0.5f, 0.5f)));
+                mobState.ChangeMobState(lifeform, MobState.Critical);
+                Assert.That(scan.Scan(scene.PlayerShip)?.Id, Is.EqualTo(rule),
+                    $"A critical {prototype} is detected.");
+
+                mobState.ChangeMobState(lifeform, MobState.Dead);
+                Assert.That(scan.Scan(scene.PlayerShip), Is.Null,
+                    $"A dead {prototype} is not detected.");
+            }
+        });
+
+        await Cleanup(scene);
+    }
+
+    /// <summary>A Tajaran in closed entity storage is hidden from the ADS scan until the storage opens.</summary>
+    [Test]
+    public async Task ClosedLockerShieldsTajaranFromAdsScan()
+    {
+        var scene = await Setup();
+        await Server.WaitAssertion(() =>
+        {
+            var tajaran = SEntMan.SpawnEntity("MobTajaran",
+                new EntityCoordinates(scene.PlayerShip, new Vector2(0.5f, 0.5f)));
+            var locker = SEntMan.SpawnEntity("ClosetMaintenance",
+                new EntityCoordinates(scene.PlayerShip, new Vector2(1.5f, 0.5f)));
+            var storage = Server.System<SharedEntityStorageSystem>();
+            var scan = Server.System<WGAdsThreatScanSystem>();
+
+            Assert.That(scan.Scan(scene.PlayerShip)?.Id, Is.EqualTo("Tajaran"));
+            Assert.That(storage.Insert(tajaran, locker), Is.True);
+            Assert.That(scan.Scan(scene.PlayerShip), Is.Null, "A closed locker hides its occupant.");
+
+            storage.OpenStorage(locker);
+            Assert.That(scan.Scan(scene.PlayerShip)?.Id, Is.EqualTo("Tajaran"), "Opening the locker exposes its occupant.");
+            storage.Remove(tajaran, locker);
+            SEntMan.DeleteEntity(locker);
+            SEntMan.DeleteEntity(tajaran);
+        });
+
         await Cleanup(scene);
     }
 

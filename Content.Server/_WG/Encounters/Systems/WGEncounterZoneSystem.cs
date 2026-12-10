@@ -37,6 +37,7 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
     [Dependency] private WGAdsThreatScanSystem _adsThreatScan = default!;
     [Dependency] private WGCrewAlertSystem _alerts = default!;
     [Dependency] private WGCrewEscortSystem _escorts = default!;
+    [Dependency] private WGCrewObjectiveSystem _objectives = default!;
     [Dependency] private WGCrewShipStatusSystem _status = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -730,11 +731,12 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
                 _alerts.EndZoneWarning(ship.Grid, intruder);
 
             // A ship badly hurt picks no new fights: it only answers one that is on it.
+            var retaliating = _alerts.IsAttacker(ship.Grid, intruder);
             var holdsBack = ship.Mood >= WGShipMood.Desperate && !ship.Engaged.Contains(intruder)
-                            && !_alerts.IsAttacker(ship.Grid, intruder);
-            if (ship.AttackRange > 0f && distance <= ship.AttackRange && !idle && !holdsBack && !JustReboarded(intruder)
-                && !JustSeized(intruder)
-                && (!ceasefire || ship.Engaged.Contains(intruder) || _alerts.IsAttacker(ship.Grid, intruder)))
+                            && !retaliating;
+            if (ship.AttackRange > 0f && distance <= ship.AttackRange && !idle && !holdsBack
+                && (!(JustReboarded(intruder) || JustSeized(intruder)) || retaliating)
+                && (!ceasefire || ship.Engaged.Contains(intruder) || retaliating))
             {
                 _alerts.EndZoneWarning(ship.Grid, intruder);
                 if (ship.Engaged.Add(intruder))
@@ -812,6 +814,9 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
             return true;
 
         if (_timing.CurTime < until)
+            return false;
+
+        if ((JustReboarded(intruder) || JustSeized(intruder)) && !_alerts.IsAttacker(ship.Grid, intruder))
             return false;
 
         ship.DeclaredGraceUntil.Remove(intruder);
@@ -940,8 +945,19 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
     }
 
     /// <summary>A ship lets a vessel out of its attack zone; once no ship of its side holds it, the side may call it again.</summary>
-    private static void Release(WGEncounterComponent encounter, WGEncounterShipState ship, EntityUid intruder)
+    private void Release(WGEncounterComponent encounter, WGEncounterShipState ship, EntityUid intruder)
     {
+        if (!TerminatingOrDeleted(intruder) && _encounters.DockedAtStation(intruder)
+            && _objectives.TryGetQueue(ship.Grid, ship.Group, out var orders))
+        {
+            var target = GetNetEntity(intruder);
+            var remaining = orders
+                .Where(order => order.Kind != WGCrewObjectiveKind.Attack || order.Target != target)
+                .ToList();
+            if (remaining.Count != orders.Count && !_objectives.SetQueue(ship.Grid, ship.Group, remaining))
+                Log.Error($"Could not cancel encounter attack order for docked ship {ToPrettyString(intruder)}.");
+        }
+
         if (!ship.Engaged.Remove(intruder))
             return;
 

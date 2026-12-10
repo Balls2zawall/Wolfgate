@@ -4,10 +4,13 @@ using System.Linq;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server.Storage.Components;
 using Content.Shared._WG.Xenonids;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
-using Content.Shared.Mobs.Systems;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Storage.Components;
 using Content.Shared.Tag;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -31,7 +34,6 @@ public sealed class WGAdsThreatScanSystem : EntitySystem
 
     public static readonly TimeSpan DefaultScanDuration = TimeSpan.FromSeconds(1);
 
-    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private TagSystem _tags = default!;
     [Dependency] private WGCrewAlertSystem _alerts = default!;
 
@@ -113,10 +115,11 @@ public sealed class WGAdsThreatScanSystem : EntitySystem
 
     private bool HasLivingTajaranAboard(EntityUid grid)
     {
-        var query = EntityQueryEnumerator<HumanoidAppearanceComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var humanoid, out var xform))
+        var query = EntityQueryEnumerator<HumanoidAppearanceComponent, MobStateComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var humanoid, out var mobState, out var xform))
         {
-            if (xform.GridUid == grid && humanoid.Species.Id == TajaranSpecies && _mobState.IsAlive(uid))
+            if (xform.GridUid == grid && humanoid.Species.Id == TajaranSpecies && !InsideClosedStorage(uid)
+                && mobState.CurrentState is MobState.Alive or MobState.Critical)
                 return true;
         }
 
@@ -125,20 +128,29 @@ public sealed class WGAdsThreatScanSystem : EntitySystem
 
     private bool HasLivingHostileLifeformAboard(EntityUid grid)
     {
-        var xenos = EntityQueryEnumerator<XenoComponent, TransformComponent>();
-        while (xenos.MoveNext(out var uid, out _, out var xform))
+        var xenos = EntityQueryEnumerator<XenoComponent, MobStateComponent, TransformComponent>();
+        while (xenos.MoveNext(out var uid, out _, out var mobState, out var xform))
         {
-            if (xform.GridUid == grid && _mobState.IsAlive(uid))
+            if (xform.GridUid == grid && !InsideClosedStorage(uid)
+                && mobState.CurrentState is MobState.Alive or MobState.Critical)
                 return true;
         }
 
-        var tagged = EntityQueryEnumerator<TagComponent, TransformComponent>();
-        while (tagged.MoveNext(out var uid, out var tags, out var xform))
+        var tagged = EntityQueryEnumerator<TagComponent, MobStateComponent, TransformComponent>();
+        while (tagged.MoveNext(out var uid, out var tags, out var mobState, out var xform))
         {
-            if (xform.GridUid == grid && _tags.HasTag(tags, ChimeraTag) && _mobState.IsAlive(uid))
+            if (xform.GridUid == grid && _tags.HasTag(tags, ChimeraTag) && !InsideClosedStorage(uid)
+                && mobState.CurrentState is MobState.Alive or MobState.Critical)
                 return true;
         }
 
         return false;
+    }
+
+    private bool InsideClosedStorage(EntityUid uid)
+    {
+        return TryComp<InsideEntityStorageComponent>(uid, out var inside)
+            && TryComp<EntityStorageComponent>(inside.Storage, out var storage)
+            && !storage.Open;
     }
 }
