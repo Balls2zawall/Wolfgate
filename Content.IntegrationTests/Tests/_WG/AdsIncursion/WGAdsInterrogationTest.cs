@@ -417,6 +417,39 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
         await Cleanup(scene);
     }
 
+    /// <summary>A released vessel is no longer a fire target, and removing its attack order leaves other orders paused.</summary>
+    [Test]
+    public async Task ReleasingVesselClearsItsThreatAndPreservesPausedOrders()
+    {
+        var scene = await Setup(fire: true);
+        var alerts = Server.System<WGCrewAlertSystem>();
+        var objectives = Server.System<WGCrewObjectiveSystem>();
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(alerts.GetHostileShips(scene.Ship.Grid, scene.Ship.Group), Does.Contain(scene.PlayerShip));
+            Assert.That(alerts.FiredShipGuns(scene.Ship.Grid, scene.Ship.Group, scene.PlayerShip), Is.True);
+
+            Assert.That(objectives.SetQueue(scene.Ship.Grid, scene.Ship.Group, new List<WGCrewObjective>
+            {
+                new() { Kind = WGCrewObjectiveKind.Attack, Target = SEntMan.GetNetEntity(scene.PlayerShip), Range = 100f },
+                new() { Kind = WGCrewObjectiveKind.Hold },
+            }), Is.True);
+            objectives.Control(scene.Ship.Grid, scene.Ship.Group, WGCrewSetupAction.Pause);
+            Assert.That(objectives.RemoveAttackTarget(scene.Ship.Grid, scene.Ship.Group, scene.PlayerShip), Is.True);
+            Assert.That(objectives.QueueStatus(scene.Ship.Grid, scene.Ship.Group), Is.EqualTo("paused"));
+            Assert.That(objectives.TryGetQueue(scene.Ship.Grid, scene.Ship.Group, out var remaining), Is.True);
+            Assert.That(remaining.Select(item => item.Kind), Is.EqualTo(new[] { WGCrewObjectiveKind.Hold }));
+
+            alerts.ReleaseVessel(scene.Ship.Grid, scene.Ship.Group, scene.PlayerShip);
+            Assert.That(alerts.GetHostileShips(scene.Ship.Grid, scene.Ship.Group), Does.Not.Contain(scene.PlayerShip));
+            Assert.That(alerts.FiredShipGuns(scene.Ship.Grid, scene.Ship.Group, scene.PlayerShip), Is.False);
+            Assert.That(alerts.IsAttacker(scene.Ship.Grid, scene.PlayerShip), Is.False);
+        });
+
+        await Cleanup(scene);
+    }
+
     /// <summary>A ship that fires on an interrogating ship is engaged at once, with no question put.</summary>
     [Test]
     public async Task AttackerIsEngagedWithoutAHail()

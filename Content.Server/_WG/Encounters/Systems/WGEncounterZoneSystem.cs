@@ -731,11 +731,14 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
                 _alerts.EndZoneWarning(ship.Grid, intruder);
 
             // A ship badly hurt picks no new fights: it only answers one that is on it.
-            var retaliating = _alerts.IsAttacker(ship.Grid, intruder);
+            var boardingSince = BoardingGraceSince(intruder);
+            var retaliating = boardingSince is { } since
+                ? _alerts.IsAttackerAfter(ship.Grid, intruder, since)
+                : _alerts.IsAttacker(ship.Grid, intruder);
             var holdsBack = ship.Mood >= WGShipMood.Desperate && !ship.Engaged.Contains(intruder)
                             && !retaliating;
             if (ship.AttackRange > 0f && distance <= ship.AttackRange && !idle && !holdsBack
-                && (!(JustReboarded(intruder) || JustSeized(intruder)) || retaliating)
+                && (boardingSince == null || retaliating)
                 && (!ceasefire || ship.Engaged.Contains(intruder) || retaliating))
             {
                 _alerts.EndZoneWarning(ship.Grid, intruder);
@@ -787,7 +790,7 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
     public bool IsThreat(WGEncounterShipState ship, EntityUid intruder)
     {
         return ship.Engaged.Contains(intruder) || ship.Declared.Contains(intruder)
-            || _alerts.IsAttacker(ship.Grid, intruder);
+            || IsRetaliating(ship.Grid, intruder);
     }
 
     public bool IsThreat(EntityUid encounterUid, WGEncounterComponent encounter, WGEncounterShipState ship, EntityUid intruder)
@@ -796,15 +799,13 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
             return true;
 
         var knownAdsAttacker = ship.Side == "ads" && _adsThreatScan.HasAttacked(ship.Grid, intruder);
-        if (knownAdsAttacker && (JustReboarded(intruder) || JustSeized(intruder)))
-            return true;
-
-        if (knownAdsAttacker)
+        if (knownAdsAttacker && (BoardingGraceSince(intruder) is not { } since
+                                 || _alerts.IsAttackerAfter(ship.Grid, intruder, since)))
         {
             ship.Declared.Add(intruder);
             ship.DeclaredGraceUntil[intruder] = _timing.CurTime;
         }
-        else if (_alerts.IsAttacker(ship.Grid, intruder))
+        else if (IsRetaliating(ship.Grid, intruder))
             return true;
 
         if (!ship.Declared.Contains(intruder))
@@ -816,7 +817,8 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
         if (_timing.CurTime < until)
             return false;
 
-        if ((JustReboarded(intruder) || JustSeized(intruder)) && !_alerts.IsAttacker(ship.Grid, intruder))
+        if (BoardingGraceSince(intruder) is { } boardingAt
+            && !_alerts.IsAttackerAfter(ship.Grid, intruder, boardingAt))
             return false;
 
         ship.DeclaredGraceUntil.Remove(intruder);
@@ -947,15 +949,10 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
     /// <summary>A ship lets a vessel out of its attack zone; once no ship of its side holds it, the side may call it again.</summary>
     private void Release(WGEncounterComponent encounter, WGEncounterShipState ship, EntityUid intruder)
     {
-        if (!TerminatingOrDeleted(intruder) && _encounters.DockedAtStation(intruder)
-            && _objectives.TryGetQueue(ship.Grid, ship.Group, out var orders))
+        if (!TerminatingOrDeleted(intruder) && _encounters.DockedAtStation(intruder))
         {
-            var target = GetNetEntity(intruder);
-            var remaining = orders
-                .Where(order => order.Kind != WGCrewObjectiveKind.Attack || order.Target != target)
-                .ToList();
-            if (remaining.Count != orders.Count && !_objectives.SetQueue(ship.Grid, ship.Group, remaining))
-                Log.Error($"Could not cancel encounter attack order for docked ship {ToPrettyString(intruder)}.");
+            _objectives.RemoveAttackTarget(ship.Grid, ship.Group, intruder);
+            _alerts.ReleaseVessel(ship.Grid, ship.Group, intruder);
         }
 
         if (!ship.Engaged.Remove(intruder))
@@ -968,6 +965,24 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
         }
 
         encounter.Called.Remove((ship.Side, intruder));
+    }
+
+    private bool IsRetaliating(EntityUid ship, EntityUid intruder)
+    {
+        return BoardingGraceSince(intruder) is { } since
+            ? _alerts.IsAttackerAfter(ship, intruder, since)
+            : _alerts.IsAttacker(ship, intruder);
+    }
+
+    private TimeSpan? BoardingGraceSince(EntityUid intruder)
+    {
+        TimeSpan? since = _reboarded.TryGetValue(intruder, out var reboarded) ? reboarded : null;
+        if (TryComp<WGCrewSeizedHullComponent>(intruder, out var seized)
+            && _timing.CurTime - seized.Since < SeizedGrace
+            && (since == null || seized.Since > since.Value))
+            since = seized.Since;
+
+        return since;
     }
 
     /// <summary>Whether a grid is another ship of the same encounter on the same side.</summary>
