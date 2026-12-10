@@ -4872,7 +4872,7 @@ WFShipSquatter: WGShipSquatter
 WFShipVoucherFoxtrotII: WGShipVoucherFoxtrotII
 WFShipVoucherJudge: WGShipVoucherJudge
 WFShipVoucherMedicalResponder: WGShipVoucherMedicalResponder
-WFShipVoucherRoswell: WGShipVoucherRoswell
+WFShipVoucherRoswell: null
 WFShower: WGShower
 WFShowerFrame: WGShowerFrame
 WFShuttleCamera: WGShuttleCamera
