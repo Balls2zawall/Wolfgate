@@ -11775,3 +11775,10 @@ Entries:
   id: 100727
   time: '2026-12-10T23:35:09.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/740
+- author: Balls2zawall
+  changes:
+    - type: Remove
+      message: Removed the Roswell from the Caelestinus Security shipyards
+  id: 100728
+  time: '2026-12-11T01:07:26.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1077
