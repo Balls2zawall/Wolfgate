@@ -11799,3 +11799,10 @@ Entries:
   id: 100729
   time: '2026-12-11T11:43:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1081
+- author: Rayforx
+  changes:
+    - type: Tweak
+      message: Medical bounties pay twice as much
+  id: 100730
+  time: '2026-12-11T16:07:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1075
