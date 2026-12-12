@@ -100,7 +100,7 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    # WOLFGATE(Species) START: replaces Siik'maas with the selectable Tajaran languages
+    # WOLFGATE(Species) START: replaces Siik'maas with Siik'Tajr, no Siik'Qara by default since it's like Cajun to them
     - SiikTajr
     understands:
     - TauCetiBasic

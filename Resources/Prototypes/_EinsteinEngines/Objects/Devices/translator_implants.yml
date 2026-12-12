@@ -187,7 +187,7 @@
     requires:
     - TauCetiBasic
 
-# WOLFGATE(Species) START: renames the Siik'maas translator implant to Siik'qara
+# WOLFGATE(Species) START: renames and localizes the Siik'qara translator implant
 - type: entity
   parent: BaseSubdermalImplant
   id: SiikQaraTranslatorImplant

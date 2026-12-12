@@ -293,7 +293,7 @@
     - TauCetiBasic
     - Chittin
 
-# WOLFGATE(Species) START: renames the Siik'maas translator to Siik'tajr
+# WOLFGATE(Species) START: renames and localizes the Siik'tajr translator with both language grants
 - type: entity
   id: SiikTajrTranslator
   parent: [ TranslatorPoweredBase ]
@@ -302,8 +302,10 @@
   components:
   - type: HandheldTranslator
     spoken:
+    - TauCetiBasic
     - SiikTajr
     understood:
+    - TauCetiBasic
     - SiikTajr
     requires:
     - TauCetiBasic

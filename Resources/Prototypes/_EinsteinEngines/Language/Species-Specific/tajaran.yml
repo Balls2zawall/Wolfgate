@@ -132,7 +132,7 @@
     color: "#f58c9aee" # Bright red, to push this energy through
     fontId: Sriracha # relatively energetic, portraying the body movement I suppose
     allowRadio: true # It's actually ok, since message wrap overrides are broken for radio, yipee?
-    requireSpeech: true
+    requireSpeech: true # WOLFGATE(Species): needs the body AND the voice.
     messageWrapOverrides:
       Speak: chat-sign-tajaran-language-message-wrap
       Whisper: chat-sign-tajaran-language-whisper-wrap

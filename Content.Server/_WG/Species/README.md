@@ -534,10 +534,11 @@ it back up to Okay after any drain, a Kelotane overdose included, before their d
   - wings had no layer and drew over helmets
 - [`Resources/Prototypes/_EinsteinEngines/Language/Species-Specific/tajaran.yml`](../../../Resources/Prototypes/_EinsteinEngines/Language/Species-Specific/tajaran.yml)
   - replaces Siik'maas and gives Siik'qara trade-dialect syllables
+  - needs the body AND the voice.
   - sets the Siik'tajr speech length
-- [`Resources/Prototypes/_EinsteinEngines/Objects/Devices/translator_implants.yml`](../../../Resources/Prototypes/_EinsteinEngines/Objects/Devices/translator_implants.yml): renames the Siik'maas translator implant to Siik'qara
-- [`Resources/Prototypes/_EinsteinEngines/Objects/Devices/translators.yml`](../../../Resources/Prototypes/_EinsteinEngines/Objects/Devices/translators.yml): renames the Siik'maas translator to Siik'tajr
-- [`Resources/Prototypes/_EinsteinEngines/Objects/Misc/translator_implanters.yml`](../../../Resources/Prototypes/_EinsteinEngines/Objects/Misc/translator_implanters.yml): renames the Siik'maas translator implanter to Siik'qara
+- [`Resources/Prototypes/_EinsteinEngines/Objects/Devices/translator_implants.yml`](../../../Resources/Prototypes/_EinsteinEngines/Objects/Devices/translator_implants.yml): renames and localizes the Siik'qara translator implant
+- [`Resources/Prototypes/_EinsteinEngines/Objects/Devices/translators.yml`](../../../Resources/Prototypes/_EinsteinEngines/Objects/Devices/translators.yml): renames and localizes the Siik'tajr translator with both language grants
+- [`Resources/Prototypes/_EinsteinEngines/Objects/Misc/translator_implanters.yml`](../../../Resources/Prototypes/_EinsteinEngines/Objects/Misc/translator_implanters.yml): renames and localizes the Siik'qara translator implanter
 - [`Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/language.yml`](../../../Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/language.yml)
   - renames the Siik'maas translator recipe to Siik'tajr
   - renames the Siik'maas implant recipe
@@ -571,7 +572,7 @@ it back up to Okay after any drain, a Kelotane overdose included, before their d
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro.yml): ported from HardLight
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_ears.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_ears.yml): ported from HardLight
 - [`Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_tails.yml`](../../../Resources/Prototypes/_Floof/Entities/Mobs/Customization/Markings/anthro_tails.yml): ported from HardLight
-- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml): replaces Siik'maas with the selectable Tajaran languages
+- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml): replaces Siik'maas with Siik'Tajr, no Siik'Qara by default since it's like Cajun to them
 - [`Resources/Prototypes/_Goobstation/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Species/tajaran.yml)
   - tails are optional so players can go without one
   - was 1, more marking slots
