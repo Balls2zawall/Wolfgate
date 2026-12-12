@@ -110,13 +110,15 @@
   - type: Implanter
     implant: ChittinTranslatorImplant
 
+# WOLFGATE(Species) START: renames the Siik'maas translator implanter to Siik'qara
 - type: entity
-  id: SiikMaasTranslatorImplanter
+  id: SiikQaraTranslatorImplanter
   parent: [ BaseTranslatorImplanter ]
-  name: siik'maas translator implant
+  name: wg-siik-qara-translator-implanter-name
   components:
   - type: Implanter
-    implant: SiikMaasTranslatorImplant
+    implant: SiikQaraTranslatorImplant
+# WOLFGATE END
 
 - type: entity
   id: MarishTranslatorImplanter

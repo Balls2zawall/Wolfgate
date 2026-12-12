@@ -12,7 +12,7 @@
   - AnimalTranslator
   - ValyrianStandardTranslator
   - ChittinTranslator
-  - SiikMaasTranslator
+  - SiikTajrTranslator # WOLFGATE(Species): uses the renamed Tajr translator
   # - MarishTranslator # Mono
   - NewKinPidginTranslator # Mono start
   - HydraspeakTranslator
@@ -36,7 +36,7 @@
   - MofficTranslatorImplanter
   - ValyrianStandardTranslatorImplanter
   - ChittinTranslatorImplanter
-  - SiikMaasTranslatorImplanter
+  - SiikQaraTranslatorImplanter # WOLFGATE(Species): uses the renamed Qara implant
 #  - MarishTranslatorImplanter # Mono
   - NewKinPidginTranslatorImplanter
   - HydraspeakTranslatorImplanter # Mono start

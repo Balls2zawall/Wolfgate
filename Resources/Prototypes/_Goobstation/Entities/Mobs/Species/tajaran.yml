@@ -100,10 +100,12 @@
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
-    - SiikMaas #Mono - Changed default, SiikTajr disabled
+    # WOLFGATE(Species) START: replaces Siik'maas with the selectable Tajaran languages
+    - SiikTajr
     understands:
     - TauCetiBasic
-    - SiikMaas #Mono - Changed default, SiikTajr disabled
+    - SiikTajr
+    # WOLFGATE END
   - type: Tag
     tags:
     - CanPilot
