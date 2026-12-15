@@ -18612,7 +18612,7 @@ entities:
       pos: 33.5,16.5
     - type: WGHullBond
       hullName: Anvilhold
-      hull: 48f25d7dcee9473a8404ed165b8dcf01
+
 - proto: SignalButtonDirectional
   entities:
   - uid: 1028
