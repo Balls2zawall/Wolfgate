@@ -543,7 +543,8 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - the IPC inventory has the slot, without a layer it drew over everything
   - wings had no layer and drew over helmets
 - [`Resources/Prototypes/_EinsteinEngines/Language/Species-Specific/tajaran.yml`](../../../Resources/Prototypes/_EinsteinEngines/Language/Species-Specific/tajaran.yml)
-  - replaces Siik'maas and gives Siik'qara trade-dialect syllables
+  - replaces Siik'maas and gives Siik'qara its prefix and trade-dialect syllables
+  - gives Siik'tajr its chat prefix
   - needs the body AND the voice.
   - sets the Siik'tajr speech length
 - [`Resources/Prototypes/_EinsteinEngines/Objects/Devices/translator_implants.yml`](../../../Resources/Prototypes/_EinsteinEngines/Objects/Devices/translator_implants.yml): renames and localizes the Siik'qara translator implant

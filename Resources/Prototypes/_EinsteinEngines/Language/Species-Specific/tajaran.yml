@@ -1,10 +1,10 @@
-# WOLFGATE(Species) START: replaces Siik'maas and gives Siik'qara trade-dialect syllables
+# WOLFGATE(Species) START: replaces Siik'maas and gives Siik'qara its prefix and trade-dialect syllables
 # One of 5 languages that Tajara could speak, lore-wise best choice since others (lore wise) rely on gesticulation too
 # Short name is Qara
 # To quote: "Rather crude and simple, this is the preferred language of the Tajaran trade fleets."
 - type: language
   id: SiikQara
-  chatPrefix: sik # Mono
+  chatPrefix: qara
   speech:
     color: "#d6a36eee" # Goob Edit - Make more unique from Vulpkanin
     # fontId: Noganas # Rugged, like the people and the land #* FONTS NOT ALREADY HERE ARE NOT BEING ADDED
@@ -127,6 +127,8 @@
 # To quote: "Language native to the Tajara, it employs both verbal and non-verbal elements"
 - type: language
   id: SiikTajr
+  # WOLFGATE(Species): gives Siik'tajr its chat prefix
+  chatPrefix: tajr
 
   speech:
     color: "#f58c9aee" # Bright red, to push this energy through
