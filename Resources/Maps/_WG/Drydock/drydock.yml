@@ -1633,8 +1633,6 @@ entities:
     - type: RadiationGridResistance
     - type: ShipGridLock
       locked: False
-    - type: WGHullBondId
-      id: 48f25d7dcee9473a8404ed165b8dcf01
 - proto: ADTSofaCutBlackLeftCorner
   entities:
   - uid: 217
@@ -1889,6 +1887,7 @@ entities:
       - 1121
       - 1122
       - 2169
+      - 2874
   - uid: 2262
     components:
     - type: Transform
@@ -1919,6 +1918,7 @@ entities:
       - 2875
       - 2990
       - 2991
+      - 3432
   - uid: 2988
     components:
     - type: Transform
@@ -2231,6 +2231,8 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 34.5,24.5
+    - type: Docking
+      name: Small-Dock-1
 - proto: AirlockHatch
   entities:
   - uid: 776
@@ -11811,6 +11813,7 @@ entities:
       parent: 2
       pos: -15.5,15.5
     - type: GasMixer
+      enabled: True
       inletTwoConcentration: 0.78
       inletOneConcentration: 0.22
     - type: AtmosPipeLayers
@@ -14878,6 +14881,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -14.5,16.5
+    - type: GasPressurePump
+      enabled: True
     - type: AtmosPipeColor
       color: '#0055CCFF'
 - proto: GasVentPump
@@ -15098,6 +15103,9 @@ entities:
     - type: Transform
       parent: 2
       pos: 17.5,23.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 2258
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
@@ -15134,6 +15142,9 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 36.5,17.5
+    - type: DeviceNetwork
+      deviceLists:
+      - 2987
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
@@ -21946,6 +21957,8 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 37.5,9.5
+    - type: WGDrydockConsole
+      berth: Small South
     - type: DeviceLinkSource
       linkedPorts:
         494:
@@ -21963,6 +21976,8 @@ entities:
     - type: Transform
       parent: 2
       pos: 37.5,22.5
+    - type: WGDrydockConsole
+      berth: Small North
     - type: DeviceLinkSource
       linkedPorts:
         196:
@@ -22019,6 +22034,8 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 42.5,24.5
+    - type: WGDrydockCrane
+      speedMultiplier: 1.5
   - uid: 494
     components:
     - type: Transform
@@ -22103,6 +22120,8 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: 25.5,24.5
+    - type: WGDrydockCrane
+      speedMultiplier: 1.5
   - uid: 2752
     components:
     - type: Transform
