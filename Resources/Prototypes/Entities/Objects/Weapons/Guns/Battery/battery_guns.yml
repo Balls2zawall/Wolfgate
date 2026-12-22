@@ -128,7 +128,6 @@
   parent: BaseWeaponBattery
   abstract: true
   components:
-  - type: CanShootWithShield # WOLFGATE(Weapons): energy sidearms fire beside a shield, as ballistic ones do
   - type: Item
     size: Small
     shape:
@@ -166,7 +165,6 @@
   parent: BaseWeaponPowerCell
   abstract: true
   components:
-  - type: CanShootWithShield # WOLFGATE(Weapons): energy sidearms fire beside a shield, as ballistic ones do
   - type: Item
     size: Small
   - type: Tag
@@ -744,7 +742,6 @@
   id: WeaponDisablerSMG
   description: Advanced weapon that exhausts organic targets, weakening them until they collapse. On the handle is a label that says 'for authorized use only.'
   components:
-  - type: CanShootWithShield # WOLFGATE(Weapons): a one-handed SMG fires beside a shield
   - type: Item
     size: Large
   - type: Tag
@@ -1043,7 +1040,7 @@
     autoRecharge: true
     autoRechargeRate: 24
     autoRechargePause: true
-    autoRechargePauseTime: 2 #WOLFGATE(Weapons): Was 30, makes the delay the same as baseline energy weapons.
+    autoRechargePauseTime: 30
 
 - type: entity
   parent: WeaponAdvancedLaser

@@ -41,12 +41,12 @@ public sealed class WGCrewSidestepPruneTest
             }
 
             // Whatever earlier tests left in the live tables stays out of this one and comes back as it was.
-            var liveCount = steering.MobSidestepCount;
+            var liveCount = steering.CrewSidestepCount;
 
-            var live = steering.IsolateMobUnsticks();
+            var live = steering.IsolateCrewUnsticks();
             try
             {
-                Assert.That(steering.MobSidestepCount, Is.Zero, "Precondition: the test starts on empty tables.");
+                Assert.That(steering.CrewSidestepCount, Is.Zero, "Precondition: the test starts on empty tables.");
 
                 // Ten crewmen still heading for their waypoints.
                 var active = new List<EntityUid>();
@@ -55,7 +55,7 @@ public sealed class WGCrewSidestepPruneTest
                     var uid = Walker();
                     var waypoint = Waypoint(i);
                     entMan.GetComponent<NPCSteeringComponent>(uid).CurrentPath.Enqueue(waypoint);
-                    steering.TrackMobSidestep(uid, waypoint);
+                    steering.TrackCrewSidestep(uid, waypoint);
                     active.Add(uid);
                 }
 
@@ -66,42 +66,42 @@ public sealed class WGCrewSidestepPruneTest
                     var uid = Walker();
                     if (i % 2 == 0)
                         entMan.GetComponent<NPCSteeringComponent>(uid).CurrentPath.Enqueue(Waypoint(100 + i));
-                    steering.TrackMobSidestep(uid, Waypoint(i));
+                    steering.TrackCrewSidestep(uid, Waypoint(i));
                     stale.Add(uid);
                 }
 
                 for (var i = 0; i < 5; i++)
                 {
                     var uid = Walker();
-                    steering.TrackMobSidestep(uid, Waypoint(i));
+                    steering.TrackCrewSidestep(uid, Waypoint(i));
                     entMan.DeleteEntity(uid);
                     stale.Add(uid);
                 }
 
-                Assert.That(steering.MobSidestepCount, Is.EqualTo(65), "Precondition: past the 64 that start a prune.");
-                steering.PruneMobUnsticks(now);
+                Assert.That(steering.CrewSidestepCount, Is.EqualTo(65), "Precondition: past the 64 that start a prune.");
+                steering.PruneCrewUnsticks(now);
 
                 using (Assert.EnterMultipleScope())
                 {
                     foreach (var uid in active)
-                        Assert.That(steering.HasMobSidestep(uid), Is.True, "A crewman still heading for his waypoint keeps it.");
+                        Assert.That(steering.HasCrewSidestep(uid), Is.True, "A crewman still heading for his waypoint keeps it.");
                     foreach (var uid in stale)
-                        Assert.That(steering.HasMobSidestep(uid), Is.False, "A stale waypoint is dropped.");
-                    Assert.That(steering.MobSidestepCount, Is.EqualTo(active.Count));
+                        Assert.That(steering.HasCrewSidestep(uid), Is.False, "A stale waypoint is dropped.");
+                    Assert.That(steering.CrewSidestepCount, Is.EqualTo(active.Count));
                 }
 
                 // Below the threshold nothing is pruned: stale entries wait for the table to grow or their owner's next look.
                 var lone = Walker();
-                steering.TrackMobSidestep(lone, Waypoint(200));
-                steering.PruneMobUnsticks(now);
-                Assert.That(steering.HasMobSidestep(lone), Is.True);
+                steering.TrackCrewSidestep(lone, Waypoint(200));
+                steering.PruneCrewUnsticks(now);
+                Assert.That(steering.HasCrewSidestep(lone), Is.True);
             }
             finally
             {
-                steering.RestoreMobUnsticks(live);
+                steering.RestoreCrewUnsticks(live);
             }
 
-            Assert.That(steering.MobSidestepCount, Is.EqualTo(liveCount), "The live tables come back as they were.");
+            Assert.That(steering.CrewSidestepCount, Is.EqualTo(liveCount), "The live tables come back as they were.");
         });
 
         await pair.CleanReturnAsync();

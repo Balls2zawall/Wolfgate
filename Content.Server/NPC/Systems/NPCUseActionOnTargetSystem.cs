@@ -25,10 +25,6 @@ public sealed partial class NPCUseActionOnTargetSystem : EntitySystem
 
     public bool TryUseTentacleAttack(Entity<NPCUseActionOnTargetComponent?> user, EntityUid target)
     {
-        // WOLFGATE(Numob): a blackboard target can disappear between planning and the action tick
-        if (TerminatingOrDeleted(target))
-            return false;
-
         if (!Resolve(user, ref user.Comp, false))
             return false;
 

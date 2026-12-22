@@ -134,7 +134,11 @@ public sealed partial class WGCrewTest
 
             await Server.WaitAssertion(() =>
             {
-                Assert.That(Server.System<WGCrewSystem>().HasGrudge(crew, SPlayer), Is.False, "Nor do they turn on him.");
+                var memories = SEntMan.TryGetComponent<NPCRetaliationComponent>(crew, out var retaliation)
+                    ? retaliation.AttackMemories
+                    : null;
+                var remembered = memories?.ContainsKey(SPlayer) == true;
+                Assert.That(remembered, Is.False, "Nor do they turn on him.");
             });
         }
 

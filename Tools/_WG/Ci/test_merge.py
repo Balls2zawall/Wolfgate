@@ -20,7 +20,6 @@ import urllib.request
 from datetime import datetime, timezone
 
 STAMP = os.path.join("Resources", "Symphony", "testmerges.json")
-BODY_LIMIT = 20000
 
 GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
 GITHUB_REPOSITORY = os.environ["GITHUB_REPOSITORY"]
@@ -51,20 +50,13 @@ def pull_request(number):
     if data.get("state") != "open":
         log(f"PR #{number}: not open ({data.get('state')})")
         return None
-    body = data.get("body") or ""
-    entry = {
+    return {
         "number": number,
         "title": data.get("title") or "",
         "author": (data.get("user") or {}).get("login") or "",
         "sha": (data.get("head") or {}).get("sha") or "",
         "url": data.get("html_url") or "",
-        # The description, for the lobby's test merge panel; cut so one long PR can't bloat the package.
-        "body": body[:BODY_LIMIT],
     }
-    if len(body) > BODY_LIMIT:
-        # So the lobby can tell notes that were cut off from notes that were never written.
-        entry["truncated"] = True
-    return entry
 
 
 def parse_numbers(raw):

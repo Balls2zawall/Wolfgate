@@ -140,6 +140,7 @@ public sealed class WGCrewSurgeonTest
     private static async Task Work(Scene scene, Func<bool> done, int seconds, Func<string>? trace = null)
     {
         var server = scene.Pair.Server;
+        var medics = server.EntMan.System<WGCrewMedicSystem>();
         for (var i = 0; i < seconds; i++)
         {
             var finished = false;
@@ -149,7 +150,7 @@ public sealed class WGCrewSurgeonTest
                 if (trace != null)
                     TestContext.Out.WriteLine($"{i}: {trace()}");
                 if (!finished)
-                    WGCrewTree.Step(server.EntMan, scene.Surgeon, "WGCrewMedicCompound");
+                    medics.Perform(scene.Surgeon);
             });
             if (finished)
                 return;

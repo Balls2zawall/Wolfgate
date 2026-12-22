@@ -102,10 +102,6 @@ public sealed partial class WGWardSystem : EntitySystem
         if (capacity <= 0f)
         {
             // With the dial off the emitter has no power, which drops the field.
-            if (shattered)
-                ward.Suspended = null;
-            else if (ward.Capacity > 0f)
-                ward.Suspended = (ward.Capacity, emitter.Recharging);
             receiver.PowerDisabled = true;
             ward.Capacity = 0f;
             ward.Walled = false;
@@ -116,21 +112,14 @@ public sealed partial class WGWardSystem : EntitySystem
         }
 
         var rooted = monolith.Stage == WGMonolithStage.Crescendo;
-        if (ward.Suspended is { } suspended)
+        if (ward.Capacity <= 0f)
         {
-            // Power loss forces recharge even on a healthy field. Only resume a recharge already in progress.
-            ward.Capacity = suspended.Capacity;
-            emitter.Recharging = suspended.Recharging && emitter.Damage > 0f;
-            ward.Suspended = null;
-        }
-        else if (ward.Capacity <= 0f)
-        {
-            // First activation or recovery after a shatter.
+            // Switched on fresh, not still sick from the last time.
             emitter.Damage = 0f;
             emitter.Recharging = false;
             emitter.OverloadAccumulator = 0f;
         }
-        if (!rooted && ward.Capacity > 0f && Math.Abs(ward.Capacity - capacity) > 0.5f)
+        else if (!rooted && Math.Abs(ward.Capacity - capacity) > 0.5f)
         {
             emitter.Damage *= capacity / ward.Capacity;
         }

@@ -1,5 +1,4 @@
 using Content.Server.Administration.Logs;
-using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._WG.Caverns;
 using Content.Shared.Database;
 using Content.Shared.Examine;
@@ -40,7 +39,6 @@ public sealed partial class WGCavernStairsSystem : SharedWGCavernStairsSystem
         SubscribeLocalEvent<WGCavernStairsComponent, EntityTerminatingEvent>(OnTerminating);
         SubscribeLocalEvent<WGCavernStairsComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<PullerComponent, PullStoppedMessage>(OnPullStopped);
-        SubscribeLocalEvent<WGCavernCrossingComponent, CEZLevelMapMoveEvent>(OnCrossed);
     }
 
     /// <inheritdoc/>
@@ -49,7 +47,6 @@ public sealed partial class WGCavernStairsSystem : SharedWGCavernStairsSystem
         base.Update(frameTime);
 
         UpdatePulled();
-        UpdateCrossings();
 
         if (_timing.CurTime < _nextRetry)
             return;
@@ -62,25 +59,6 @@ public sealed partial class WGCavernStairsSystem : SharedWGCavernStairsSystem
             if (!stairs.Open)
                 TryOpen((uid, stairs));
         }
-    }
-
-    /// <inheritdoc/>
-    public override bool IsNearOpening(EntityUid grid, Vector2i tile)
-    {
-        const int clearance = 4;
-        var surface = TryComp<WGCavernLayerComponent>(grid, out var layer) ? layer.Ground : grid;
-        if (!TryComp<WGCavernGroundComponent>(surface, out var ground) || ground.Shades.Count == 0)
-            return false;
-
-        // The hole registry covers dug shafts and built stairs as well as natural mouths.
-        for (var x = -clearance; x <= clearance; x++)
-        for (var y = -clearance; y <= clearance; y++)
-        {
-            if (ground.Shades.ContainsKey(tile + new Vector2i(x, y)))
-                return true;
-        }
-
-        return false;
     }
 
     /// <inheritdoc/>

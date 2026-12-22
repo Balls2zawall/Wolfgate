@@ -39,14 +39,11 @@ public sealed partial class TitleWindowManager
             return;
         }
 
-        // WOLFGATE(TitleScreen) START: the name once, without hub tags, then the shift details
-        // if (_cfg.GetCVar(CCVars.GameHostnameInTitlebar))
-        //     // If you really dislike the dash I guess change it here
-        //     _clyde.SetWindowTitle(hostname + " - " + defaultWindowTitle);
-        // else
-        //     _clyde.SetWindowTitle(defaultWindowTitle);
-        _clyde.SetWindowTitle(WolfgateTitle(hostname, defaultWindowTitle));
-        // WOLFGATE END
+        if (_cfg.GetCVar(CCVars.GameHostnameInTitlebar))
+            // If you really dislike the dash I guess change it here
+            _clyde.SetWindowTitle(hostname + " - " + defaultWindowTitle);
+        else
+            _clyde.SetWindowTitle(defaultWindowTitle);
     }
 
     // Clients by default assume game.hostname_in_titlebar is true

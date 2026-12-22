@@ -80,7 +80,7 @@ public sealed partial class GunSystem
         volley.FromEnt = MapManager.TryFindGridAt(fromMap, out var gridUid, out _)
             ? TransformSystem.WithEntityId(fromCoordinates, gridUid)
             : TransformSystem.ToCoordinates(fromMap);
-        volley.GunVelocity = WgInheritedVelocity(gunUid, volley.FromEnt);
+        volley.GunVelocity = Physics.GetMapLinearVelocity(gunUid) - Physics.GetMapLinearVelocity(volley.FromEnt);
         return volley;
     }
 

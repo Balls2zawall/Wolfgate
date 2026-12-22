@@ -187,15 +187,7 @@ public sealed partial class TemperatureSystem : EntitySystem
 
     private void OnRejuvenate(EntityUid uid, TemperatureComponent comp, RejuvenateEvent args)
     {
-        // WOLFGATE(Wolfmed) START: the body's own temperature; room temperature left a warm body chilled
-        // ForceChangeTemperature(uid, Atmospherics.T20C, comp);
-        var normal = TryComp<ThermalRegulatorComponent>(uid, out var regulator) &&
-                     regulator.NormalBodyTemperature > comp.ColdDamageThreshold &&
-                     regulator.NormalBodyTemperature < comp.HeatDamageThreshold
-            ? regulator.NormalBodyTemperature
-            : Atmospherics.T20C;
-        ForceChangeTemperature(uid, normal, comp);
-        // WOLFGATE END
+        ForceChangeTemperature(uid, Atmospherics.T20C, comp);
     }
 
     private void ServerAlert(EntityUid uid, AlertsComponent status, OnTemperatureChangeEvent args)

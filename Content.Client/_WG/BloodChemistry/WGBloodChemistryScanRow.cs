@@ -8,7 +8,7 @@ namespace Content.Client._WG.BloodChemistry;
 
 /// <summary>
 /// The health analyzer's blood chemistry readout: it fills the window's chemistry reading and, while blood is low,
-/// shows what restores it and its natural route, in a short scrolling box so a long text leaves the damage list its room.
+/// shows what restores it and its natural route.
 /// </summary>
 public sealed class WGBloodChemistryScanRow : BoxContainer
 {
@@ -17,9 +17,6 @@ public sealed class WGBloodChemistryScanRow : BoxContainer
 
     /// <summary>The width the analyzer window caps its wrapped alert lines at.</summary>
     private const float WrapWidth = 300;
-
-    /// <summary>The height the treatment text takes before it scrolls, about four lines.</summary>
-    private const float MaxTextHeight = 64;
 
     private readonly IPrototypeManager _proto = IoCManager.Resolve<IPrototypeManager>();
     private readonly RichTextLabel _restore;
@@ -34,21 +31,10 @@ public sealed class WGBloodChemistryScanRow : BoxContainer
         Visible = false;
 
         _restore = new RichTextLabel { MaxWidth = WrapWidth, Visible = false };
+        AddChild(_restore);
+
         _advice = new RichTextLabel { MaxWidth = WrapWidth, Visible = false };
-        AddChild(new ScrollContainer
-        {
-            HScrollEnabled = false,
-            ReturnMeasure = true,
-            MaxHeight = MaxTextHeight,
-            Children =
-            {
-                new BoxContainer
-                {
-                    Orientation = LayoutOrientation.Vertical,
-                    Children = { _restore, _advice },
-                },
-            },
-        });
+        AddChild(_advice);
     }
 
     /// <summary>Whether a scan's blood is low enough to show its treatment, alive or dead.</summary>

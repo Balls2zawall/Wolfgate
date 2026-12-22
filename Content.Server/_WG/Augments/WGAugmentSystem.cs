@@ -44,7 +44,6 @@ public sealed partial class WGAugmentSystem : EntitySystem
         InitializePaid();
         InitializeScavenge();
         InitializeExtract();
-        InitializeBioGrafts();
     }
 
     private void OnApplyAugments(Entity<BodyComponent> ent, ref WGApplyAugmentsEvent args)

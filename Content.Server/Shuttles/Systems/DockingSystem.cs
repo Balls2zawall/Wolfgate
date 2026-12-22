@@ -484,8 +484,7 @@ namespace Content.Server.Shuttles.Systems
             var otherShuttleUid = Transform(targetDock.Value).GridUid; // Mono
 
             // Mono - check both grids
-            if (!CanShuttleDock(shuttleUid, ourDockComp)
-                || !CanShuttleDock(otherShuttleUid, targetDockComp) && !HasComp<Content.Server._WG.Drydock.WGVisitorDocksComponent>(otherShuttleUid)) // WOLFGATE(Drydock): the drydocks can't be piloted, but take visitors
+            if (!CanShuttleDock(shuttleUid, ourDockComp) || !CanShuttleDock(otherShuttleUid, targetDockComp))
             {
                 _popup.PopupCursor(Loc.GetString("shuttle-console-dock-fail"));
                 return;

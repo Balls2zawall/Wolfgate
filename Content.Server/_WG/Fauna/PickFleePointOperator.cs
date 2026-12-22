@@ -1,7 +1,6 @@
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
-using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Pathfinding;
@@ -12,7 +11,6 @@ namespace Content.Server._WG.Fauna;
 /// <summary>
 /// Picks a reachable point away from the target key and puts it into the target coordinates, for mobs that flee.
 /// </summary>
-[NumobRequires]
 public sealed partial class PickFleePointOperator : HTNOperator
 {
     private static readonly float[] Angles = { 0f, 45f, -45f, 90f, -90f };

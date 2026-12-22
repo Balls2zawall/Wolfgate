@@ -277,8 +277,7 @@ public sealed partial class WGPlanetPoiSystem
             Report(ground, WGWorldFormingStage.Wrecks, 0.9f);
             await PlaceCampsAsync(ground, grid, biome, orbit, centre, radius, table, record, created);
             Report(ground, WGWorldFormingStage.Wrecks, 0.95f);
-            await PlaceWrecksAsync(ground, grid, biome, orbit, centre, radius, table, record, created, table.Wrecks);
-            await PlaceWrecksAsync(ground, grid, biome, orbit, centre, radius, table, record, created, table.Derelicts);
+            await PlaceWrecksAsync(ground, grid, biome, orbit, centre, radius, table, record, created);
             Report(ground, WGWorldFormingStage.Wrecks, 1f);
             record.PendingRoamers = table.Roamers.ToList();
             record.PendingResidents = table.Residents;

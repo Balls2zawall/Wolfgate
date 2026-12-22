@@ -134,7 +134,7 @@ public sealed partial class XenoEggComponent : Component
     public string GrowingLayerFixture = "fix1";
 
     [DataField, AutoNetworkedField]
-    public CollisionGroup GrowingLayer = CollisionGroup.BulletImpassable | CollisionGroup.LaserImpassable;
+    public CollisionGroup GrowingLayer = CollisionGroup.BulletImpassable;
 
     [DataField, AutoNetworkedField]
     public string GrowingMaskFixture = "xeno_egg";

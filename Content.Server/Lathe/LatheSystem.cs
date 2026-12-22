@@ -173,7 +173,6 @@ namespace Content.Server.Lathe
                 avgTemp /= _environments.Count;
                 var wasHot = heatComp.IsHot;
                 heatComp.IsHot = heatComp.TemperatureCap != null && avgTemp + heatComp.EnergyPerSecond / totalHeatCap > heatComp.TemperatureCap;
-                WgNoteAir(heatComp, avgTemp); // WOLFGATE(Lathe): what the examine text gives as the reason
                 if (heatComp.IsHot)
                     continue;
                 else if (wasHot && !latheComp.Paused)
@@ -654,7 +653,7 @@ namespace Content.Server.Lathe
         private void OnHeatExamine(Entity<LatheHeatProducingComponent> ent, ref ExaminedEvent args)
         {
             if (ent.Comp.IsHot)
-                args.PushMarkup(WgHeatReason(ent.Comp)); // WOLFGATE(Lathe): was lathe-heat-producing-too-hot, also shown in a vacuum
+                args.PushMarkup(Loc.GetString("lathe-heat-producing-too-hot"));
         }
 
         // Frontier: modify item value

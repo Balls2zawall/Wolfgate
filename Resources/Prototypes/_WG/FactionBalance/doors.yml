@@ -1,8 +1,0 @@
-- type: entity
-  parent: WindoorSecure
-  id: WGWindoorSecurePDVLocked
-  suffix: PDV, Locked
-  components:
-  - type: ContainerFill
-    containers:
-      board: [ DoorElectronicsPirate ]

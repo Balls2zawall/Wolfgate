@@ -43,22 +43,6 @@ public sealed partial class PreenableSystem : EntitySystem
         SubscribeLocalEvent<PreenableComponent, PreeningEvent>(OnPreened);
         SubscribeLocalEvent<PreenableComponent, DamageChangedEvent>(OnDamaged);
         SubscribeLocalEvent<PreenableComponent, ComponentInit>(OnCompInit);
-        SubscribeLocalEvent<FeatherComponent, ComponentStartup>(OnFeatherStartup);
-    }
-
-    /// <summary>Gives a feather that was saved its colours back.</summary>
-    private void OnFeatherStartup(Entity<FeatherComponent> ent, ref ComponentStartup args)
-    {
-        ShowColors(ent);
-    }
-
-    private void ShowColors(Entity<FeatherComponent> feather)
-    {
-        if (feather.Comp.Color is { } color)
-            _appearance.SetData(feather, FeatherVisuals.FeatherColor, color);
-
-        if (feather.Comp.Blood is { } blood)
-            _appearance.SetData(feather, FeatherVisuals.BloodColor, blood);
     }
 
     private void OnCompInit(Entity<PreenableComponent> ent, ref ComponentInit args)
@@ -158,11 +142,8 @@ public sealed partial class PreenableSystem : EntitySystem
     {
         var feather = SpawnAtPosition(ent.Comp.FeatherPrototype.Id, Transform(ent).Coordinates);
 
-        var colors = EnsureComp<FeatherComponent>(feather);
         if (TryComp<HumanoidAppearanceComponent>(ent, out var appearance))
-            colors.Color = appearance.SkinColor;
-
-        ShowColors((feather, colors));
+            _appearance.SetData(feather, FeatherVisuals.FeatherColor, appearance.SkinColor);
 
         _forensics.TransferDna(feather, ent, false);
 
@@ -174,8 +155,7 @@ public sealed partial class PreenableSystem : EntitySystem
             return feather;
 
         var solution = bloodstream.BloodSolution.Value.Comp.Solution;
-        colors.Blood = solution.GetColor(_prototype);
-        ShowColors((feather, colors));
+        _appearance.SetData(feather, FeatherVisuals.BloodColor, solution.GetColor(_prototype));
         return feather;
     }
 

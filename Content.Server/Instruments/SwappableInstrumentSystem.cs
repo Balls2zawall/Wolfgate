@@ -1,5 +1,4 @@
 using Content.Shared.Instruments;
-using Content.Shared.Mobs.Components; // WOLFGATE(Instruments)
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Robust.Shared.Player;
@@ -22,11 +21,6 @@ public sealed partial class SwappableInstrumentSystem : EntitySystem
     {
         if (!args.CanInteract || !args.CanAccess || component.InstrumentList.Count <= 1)
             return;
-
-        // WOLFGATE(Instruments) START: a mob that is its own instrument, such as a harpy, picks its style itself
-        if (args.User != uid && HasComp<MobStateComponent>(uid))
-            return;
-        // WOLFGATE END
 
         if (!TryComp<InstrumentComponent>(uid, out var instrument))
             return;

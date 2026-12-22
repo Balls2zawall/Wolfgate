@@ -111,10 +111,7 @@ public sealed partial class GunSystem : SharedGunSystem
 
         // get gun's fromEnt-relative velocity
         var gunVelocity = Vector2.Zero;
-        // WOLFGATE(Weapons) START: the engine's velocity at a point leaves out the grid's spin, which then went into every shot
-        // gunVelocity = Physics.GetMapLinearVelocity(gunUid) - Physics.GetMapLinearVelocity(fromEnt);
-        gunVelocity = WgInheritedVelocity(gunUid, fromEnt);
-        // WOLFGATE END
+        gunVelocity = Physics.GetMapLinearVelocity(gunUid) - Physics.GetMapLinearVelocity(fromEnt);
 
         // I must be high because this was getting tripped even when true.
         // DebugTools.Assert(direction != Vector2.Zero);

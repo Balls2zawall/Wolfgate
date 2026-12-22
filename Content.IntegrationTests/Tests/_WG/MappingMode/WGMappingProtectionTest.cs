@@ -11,12 +11,13 @@ using Content.Shared.Ghost;
 using Content.Shared.Maps;
 using Content.Shared.Mind;
 using Robust.Server.GameObjects;
+using Robust.Server.Placement;
 using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
-using Robust.Shared.Placement;
+using Robust.Shared.Network.Messages;
 using static Content.IntegrationTests.Tests._WG.MappingMode.WGMappingModeTestUtil;
 
 namespace Content.IntegrationTests.Tests._WG.MappingMode;
@@ -55,6 +56,7 @@ public sealed class WGMappingProtectionTest
         var mapSys = entMan.System<MapSystem>();
         var xformSys = entMan.System<TransformSystem>();
         var mindSys = entMan.System<SharedMindSystem>();
+        var placement = server.ResolveDependency<IPlacementManager>();
         var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
         await Enable(pair);
 
@@ -72,7 +74,11 @@ public sealed class WGMappingProtectionTest
         var plating = new Tile(tileDefs["Plating"].TileId);
         var everything = new Box2i(-5, -5, 5, 5);
 
-        void Send<T>(T request) where T : EntityEventArgs => RaiseAs(entMan, a, request);
+        void Send(MsgPlacement msg)
+        {
+            msg.MsgChannel = a.Channel;
+            placement.HandleNetMessage(msg);
+        }
 
         MappingSelection Select(EntityUid uid)
         {
@@ -157,18 +163,19 @@ public sealed class WGMappingProtectionTest
         {
             foreach (var target in targets)
             {
-                Send(new RequestEraseEntityEvent { Entity = entMan.GetNetEntity(target) });
+                Send(new MsgPlacement { PlaceType = PlacementManagerMessage.RequestEntRemove, EntityUid = entMan.GetNetEntity(target) });
             }
 
             var item = entMan.SpawnEntity("WGMappingProtectTestItem", new EntityCoordinates(grid, new Vector2(0.5f, -2.5f)));
-            Send(new RequestEraseEntityEvent { Entity = entMan.GetNetEntity(item) });
+            Send(new MsgPlacement { PlaceType = PlacementManagerMessage.RequestEntRemove, EntityUid = entMan.GetNetEntity(item) });
             Assert.That(entMan.Deleted(item), Is.True, "An ordinary entity is erased.");
 
             // The engine's area erase is refused for mappers outright.
-            Send(new RequestEraseRectEvent
+            Send(new MsgPlacement
             {
-                Center = entMan.GetNetCoordinates(new EntityCoordinates(grid, Vector2.Zero)),
-                Size = new Vector2(9.9f, 9.9f),
+                PlaceType = PlacementManagerMessage.RequestRectRemove,
+                NetCoordinates = entMan.GetNetCoordinates(new EntityCoordinates(grid, Vector2.Zero)),
+                RectSize = new Vector2(9.9f, 9.9f),
             });
             Assert.That(Count(Wall), Is.EqualTo(5), "The engine area erase does nothing.");
         });

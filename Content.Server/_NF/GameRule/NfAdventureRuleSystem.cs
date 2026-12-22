@@ -123,10 +123,7 @@ public sealed partial class NFAdventureRuleSystem : GameRuleSystem<NFAdventureRu
             if (endBalance < 0)
                 continue;
 
-            // WOLFGATE(Savings) START: money moved to savings is still the player's, not a loss
-            // var profit = endBalance - playerInfo.StartBalance;
-            var profit = WGProfit(player, playerInfo, endBalance);
-            // WOLFGATE END
+            var profit = endBalance - playerInfo.StartBalance;
             var playerBankData = new BankData()
             {
                 PlayerName = playerInfo.Name,
@@ -295,10 +292,7 @@ public sealed partial class NFAdventureRuleSystem : GameRuleSystem<NFAdventureRu
         if (endBalance < 0)
             return null;
 
-        // WOLFGATE(Savings) START: money moved to savings is still the player's, not a loss
-        // var profit = endBalance - playerInfo.StartBalance;
-        var profit = WGProfit(playerEntry.Key, playerInfo, endBalance);
-        // WOLFGATE END
+        var profit = endBalance - playerInfo.StartBalance;
         return new BankData(characterName, profit);
     }
 

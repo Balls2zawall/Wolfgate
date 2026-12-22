@@ -311,12 +311,10 @@
   parent: NFBaseHardSuitRecipe
   result: ClothingOuterHardsuitPrivateSecurity
 
-# WOLFGATE(Judges) START: These recipes are depreciated
-# - type: latheRecipe
-#   id: ClothingOuterHardsuitBrigmedic
-#   parent: NFBaseHardSuitRecipe
-#   result: ClothingOuterHardsuitBrigmedic
-# WOLFGATE END
+- type: latheRecipe
+  id: ClothingOuterHardsuitBrigmedic
+  parent: NFBaseHardSuitRecipe
+  result: ClothingOuterHardsuitBrigmedic
 
 # Departmental heads hardsuits (T3 research)
 - type: latheRecipe
@@ -385,17 +383,16 @@
     Gold: 2000
 
 # Better security hardsuits (T3 Research)
-# WOLFGATE(Judges) START: These recipes are depreciated
-# - type: latheRecipe
-#   id: ClothingOuterHardsuitSecurity
-#   parent: NFBaseHardSuitArmoredRecipe
-#   result: ClothingOuterHardsuitSecurity
 
-# - type: latheRecipe
-#   id: ClothingOuterHardsuitWarden
-#   parent: NFBaseHardSuitArmoredRecipe
-#   result: ClothingOuterHardsuitWarden
-# WOLFGATE END
+- type: latheRecipe
+  id: ClothingOuterHardsuitSecurity
+  parent: NFBaseHardSuitArmoredRecipe
+  result: ClothingOuterHardsuitSecurity
+
+- type: latheRecipe
+  id: ClothingOuterHardsuitWarden
+  parent: NFBaseHardSuitArmoredRecipe
+  result: ClothingOuterHardsuitWarden
 
 # Magboots
 - type: latheRecipe

@@ -137,15 +137,6 @@ public sealed partial class ExplosionSystem
             blocked = centerData.BlockedDirections;
         }
 
-        var hits = 0;
-        for (var i = 0; i < WGMicroOffsets.Length; i++)
-        {
-            if ((i == 0 ? centerIntensity : ringIntensity) > 0f && (i == 0 || !blocked.IsFlagSet(WGMicroDirections[i])))
-                hits |= 1 << i;
-        }
-
-        var reach = new WGBlastReach(null, center, hits);
-
         _wgMicroProcessed.Clear();
         _wgMicroTiles.Clear();
         for (var i = 0; i < WGMicroOffsets.Length; i++)
@@ -171,8 +162,7 @@ public sealed partial class ExplosionSystem
                 micro.Proto.FireStacks,
                 micro.Proto.Temperature,
                 intensity,
-                micro.Cause,
-                reach);
+                micro.Cause);
 
             if (canDamageFloor)
                 DamageFloorTile(tileRef, intensity * micro.TileBreakScale, micro.MaxTileBreak, micro.CanCreateVacuum, _wgMicroTiles, micro.Proto);

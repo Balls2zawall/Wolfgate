@@ -1,7 +1,7 @@
 - type: damageModifierSet
-  id: Resin
+  id: Resin # TODO RMC14 rebalance
   coefficients:
-    Heat: 1.0
+    Heat: 1.5
 
 - type: damageModifierSet
   id: Weed

@@ -24,7 +24,7 @@ public sealed class TraitExpandCollapseButtons : PanelContainer
         // Create the expand all button
         var expandAllButton = new Button
         {
-            Text = Loc.GetString("wg-title-screen-traits-expand-all"), // WOLFGATE(TitleScreen): hard-coded label moved to Fluent
+            Text = "Expand All",
             StyleClasses = { "OpenRight" },
             HorizontalExpand = true,
             VerticalExpand = true,
@@ -35,7 +35,7 @@ public sealed class TraitExpandCollapseButtons : PanelContainer
         // Create the collapse all button
         var collapseAllButton = new Button
         {
-            Text = Loc.GetString("wg-title-screen-traits-collapse-all"), // WOLFGATE(TitleScreen): hard-coded label moved to Fluent
+            Text = "Collapse All",
             StyleClasses = { "OpenLeft" },
             HorizontalExpand = true,
             VerticalExpand = true,

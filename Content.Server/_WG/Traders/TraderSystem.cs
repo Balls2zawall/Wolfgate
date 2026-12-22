@@ -20,7 +20,6 @@ using Content.Server.Carrying;
 using Content.Server.Chat.Systems;
 using Content.Server.Stack;
 using Content.Server._WG.ShipCommand;
-using Content.Shared._WG.ShipCommand;
 using Content.Shared.Chat;
 using Content.Shared.Climbing.Components;
 using Content.Shared._NF.Bank;
@@ -335,8 +334,7 @@ public sealed partial class TraderSystem : EntitySystem
             foreach (var uid in _lookup.GetLocalEntitiesIntersecting(gridUid, tile, 0f,
                          LookupFlags.Dynamic | LookupFlags.Sundries))
             {
-                // Cash or goods already taken this tick wait to be deleted; they can't pay twice.
-                if (!HasComp<ItemComponent>(uid) || Transform(uid).Anchored || EntityManager.IsQueuedForDeletion(uid))
+                if (!HasComp<ItemComponent>(uid) || Transform(uid).Anchored)
                     continue;
 
                 results.Add(uid);
@@ -346,7 +344,7 @@ public sealed partial class TraderSystem : EntitySystem
         }
 
         if (_container.TryGetContainer(ent, TraderComponent.OfferContainerId, out var container))
-            results.AddRange(container.ContainedEntities.Where(uid => !EntityManager.IsQueuedForDeletion(uid)));
+            results.AddRange(container.ContainedEntities);
 
         return results;
     }
@@ -498,12 +496,11 @@ public sealed partial class TraderSystem : EntitySystem
     }
 
     /// <summary>
-    /// Turns away a customer the trader's commanded ship has barred, or its station's contractors won't serve, ending
-    /// any conversation with them. True when it did.
+    /// Turns away a customer the trader's commanded ship has barred, ending any conversation with them. True when it did.
     /// </summary>
     public bool TurnAway(Entity<TraderComponent> ent, EntityUid customer)
     {
-        if (!_shipServices.Refuses(ent.Owner, customer, WGShipServiceKind.Counter, out var refusal))
+        if (!_shipServices.Refuses(ent.Owner, customer, out var refusal))
             return false;
 
         _popup.PopupEntity(refusal, ent.Owner, customer);

@@ -1,5 +1,4 @@
 using Content.Shared._Shitmed.Body.Events;
-using Content.Shared._WG.Traits; // WOLFGATE(Traits)
 using Content.Shared.Body.Part;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
@@ -12,7 +11,6 @@ public partial class BodyPartEffectSystem : EntitySystem
     [Dependency] private IComponentFactory _compFactory = default!;
     [Dependency] private ISerializationManager _serManager = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
-    [Dependency] private WGDamageBuffSystem _wgDamageBuffs = default!; // WOLFGATE(Traits)
     public override void Initialize()
     {
         base.Initialize();
@@ -71,16 +69,8 @@ public partial class BodyPartEffectSystem : EntitySystem
         foreach (var (key, comp) in reg)
         {
             var compType = comp.Component.GetType();
-            // WOLFGATE(Traits) START: a part's damage buff joins the one a trait or a drug gave
-            // if (HasComp(body, compType))
-            //     continue;
             if (HasComp(body, compType))
-            {
-                if (_wgDamageBuffs.Merge(body, comp.Component))
-                    effectComp.Active.TryAdd(key, comp);
                 continue;
-            }
-            // WOLFGATE END
 
             var newComp = (Component) _serManager.CreateCopy(comp.Component, notNullableOverride: true);
             EntityManager.AddComponent(body, newComp, true);
@@ -99,11 +89,7 @@ public partial class BodyPartEffectSystem : EntitySystem
 
         foreach (var (key, comp) in reg)
         {
-            // WOLFGATE(Traits) START: a part that is lost or switched off takes only its own damage modifiers
-            // RemComp(body, comp.Component.GetType());
-            if (!_wgDamageBuffs.Unmerge(body, comp.Component))
-                RemComp(body, comp.Component.GetType());
-            // WOLFGATE END
+            RemComp(body, comp.Component.GetType());
             effectComp.Active.Remove(key);
         }
     }

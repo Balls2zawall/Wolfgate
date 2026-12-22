@@ -17,7 +17,7 @@ namespace Content.Server._WG.Activity;
 /// Measures how hard each tracked body is working. Once a second it samples posture and movement, adds any bursts
 /// since the last sample, and smooths the result into <see cref="WGActivityComponent.Level"/>.
 /// </summary>
-public sealed partial class WGActivitySystem : EntitySystem
+public sealed class WGActivitySystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -116,8 +116,6 @@ public sealed partial class WGActivitySystem : EntitySystem
             moving = true;
             sprinting = mover.Sprinting;
             weightless = _gravity.IsWeightless(uid);
-            if (!weightless)
-                Exert(uid);
         }
 
         var sample = WGActivityMath.Movement(moving, sprinting, weightless,

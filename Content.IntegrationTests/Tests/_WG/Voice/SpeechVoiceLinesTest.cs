@@ -14,9 +14,7 @@ using Content.Shared.Power.EntitySystems;
 using Content.Shared.Radio;
 using Content.Shared.Speech;
 using Robust.Shared.GameObjects;
-using Robust.Shared.IoC;
 using Robust.Shared.Map;
-using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Voice;
@@ -55,7 +53,7 @@ public sealed class SpeechVoiceLinesTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var chat = entMan.System<ChatSystem>();
-        var received = pair.Client.System<WGVoiceDeliveryProbeSystem>();
+        var voices = pair.Client.EntMan.System<SpeechVoiceSystem>();
         var map = await pair.CreateTestMap();
         var talker = EntityUid.Invalid;
         var off = EntityUid.Invalid;
@@ -69,12 +67,11 @@ public sealed class SpeechVoiceLinesTest
             on = entMan.SpawnEntity("WGTestVoiceSpeakerOn", map.GridCoords);
         });
         await pair.RunTicksSync(5);
-        var speech = received.Speech;
-        var radio = received.Radio;
+        var start = voices.ActiveLines;
 
         await server.WaitPost(() => chat.TrySendInGameICMessage(talker, LongLine, InGameICChatType.Speak, false));
         await pair.RunTicksSync(5);
-        Assert.That(received.Speech - speech, Is.EqualTo(1), "a hearing listener gets the line");
+        Assert.That(voices.ActiveLines - start, Is.EqualTo(1), "a hearing listener gets the line");
 
         await server.WaitPost(() =>
         {
@@ -83,11 +80,11 @@ public sealed class SpeechVoiceLinesTest
             Receive(pair, on, talker, on, "its own radio" + LongLine);
         });
         await pair.RunTicksSync(5);
-        Assert.That(received.Radio - radio, Is.Zero, "an unpowered or sending loudspeaker stays quiet");
+        Assert.That(voices.ActiveLines - start, Is.EqualTo(1), "an unpowered or sending loudspeaker stays quiet");
 
         await server.WaitPost(() => Receive(pair, on, talker, talker, "working speaker" + LongLine));
         await pair.RunTicksSync(5);
-        Assert.That(received.Radio - radio, Is.EqualTo(1), "a listener beside a working loudspeaker gets the line");
+        Assert.That(voices.ActiveLines - start, Is.EqualTo(2), "a working loudspeaker plays to a listener beside it");
 
         await server.WaitPost(() =>
         {
@@ -96,8 +93,7 @@ public sealed class SpeechVoiceLinesTest
             Receive(pair, on, talker, talker, "deaf speaker" + LongLine);
         });
         await pair.RunTicksSync(5);
-        Assert.That(received.Speech - speech, Is.EqualTo(1), "a deaf listener gets no speech");
-        Assert.That(received.Radio - radio, Is.EqualTo(1), "a deaf listener gets no loudspeaker");
+        Assert.That(voices.ActiveLines - start, Is.EqualTo(2), "a deaf listener gets no speech and no loudspeaker");
 
         await pair.CleanReturnAsync();
     }
@@ -188,7 +184,7 @@ public sealed class SpeechVoiceLinesTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var chat = entMan.System<ChatSystem>();
-        var received = pair.Client.System<WGVoiceDeliveryProbeSystem>();
+        var voices = pair.Client.EntMan.System<SpeechVoiceSystem>();
         var map = await pair.CreateTestMap();
         var talker = EntityUid.Invalid;
         var on = EntityUid.Invalid;
@@ -201,7 +197,7 @@ public sealed class SpeechVoiceLinesTest
             entMan.GetComponent<SpeechVoiceComponent>(talker).Voice.Enabled = false;
         });
         await pair.RunTicksSync(5);
-        var start = received.Speech + received.Radio;
+        var start = voices.ActiveLines;
 
         await server.WaitPost(() =>
         {
@@ -209,7 +205,7 @@ public sealed class SpeechVoiceLinesTest
             Receive(pair, on, talker, talker, "by radio" + LongLine);
         });
         await pair.RunTicksSync(5);
-        Assert.That(received.Speech + received.Radio, Is.EqualTo(start));
+        Assert.That(voices.ActiveLines, Is.EqualTo(start));
 
         await pair.CleanReturnAsync();
     }
@@ -293,27 +289,5 @@ public sealed class SpeechVoiceLinesTest
             protos.Index<LanguagePrototype>("TauCetiBasic"),
             radioSource);
         pair.Server.EntMan.EventBus.RaiseLocalEvent(receiver, ref ev);
-    }
-}
-
-/// <summary>Counts voice events delivered to the client even if playback ends between ticks.</summary>
-public sealed partial class WGVoiceDeliveryProbeSystem : EntitySystem
-{
-    [Dependency] private INetManager _net = default!;
-
-    /// <summary>Local speech lines received.</summary>
-    public int Speech { get; private set; }
-
-    /// <summary>Radio lines received.</summary>
-    public int Radio { get; private set; }
-
-    public override void Initialize()
-    {
-        base.Initialize();
-        if (!_net.IsClient)
-            return;
-
-        SubscribeNetworkEvent<SpeechVoiceSpokeEvent>(_ => Speech++);
-        SubscribeNetworkEvent<SpeechVoiceRadioEvent>(_ => Radio++);
     }
 }

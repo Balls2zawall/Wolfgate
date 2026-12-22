@@ -26,8 +26,7 @@ public sealed partial class SalvageSystem
             data.NextOffer <= _timing.CurTime)
         {
             data.NextOffer = _timing.CurTime + TimeSpan.FromSeconds(_cooldown);
-            if (!WgTryOfferPlanetMissions(station, data))
-                GenerateMissions(data);
+            GenerateMissions(data);
             UpdateConsoles(station, data);
         }
 

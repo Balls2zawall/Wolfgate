@@ -261,38 +261,7 @@ public sealed partial class WGMeleeCombatSystem
         _stamina.TakeStaminaDamage(target, amount, visual: false, source: source, with: with);
     }
 
-    /// <summary>
-    /// Holds a gunner's fire for a moment after a melee blow. Called with the damage it dealt through armour: a blow
-    /// under <see cref="WGMeleeStat.GunFlinchMinDamage"/> is too weak to, so a crowd's punches can't keep a gun silent.
-    /// </summary>
-    public void StaggerGunner(EntityUid attacker, EntityUid target, EntityUid weapon, bool heavy, float dealt)
-    {
-        if (attacker == target || dealt < Stat(attacker, weapon, WGMeleeStat.GunFlinchMinDamage))
-            return;
-
-        var held = HeldWeapon(target);
-        if (held == target || !HasComp<GunComponent>(held))
-            return;
-
-        var flinch = Stat(attacker, weapon, heavy ? WGMeleeStat.GunHeavyFlinchTime : WGMeleeStat.GunLightFlinchTime);
-        if (CurrentMode(attacker, weapon).StaggerStamina > 0f)
-            flinch *= 1.35f;
-        if (!HasComp<WieldableComponent>(held))
-            flinch *= 0.5f;
-
-        if (flinch <= 0f)
-            return;
-
-        var status = Status(target);
-        var until = _timing.CurTime + TimeSpan.FromSeconds(flinch);
-        if (until <= status.ShootStaggerUntil)
-            return;
-
-        status.ShootStaggerUntil = until;
-        Dirty(target, status);
-    }
-
-    /// <summary>A blow that lands breaks an early windup, staggers by its mode and kicks a gunner's aim.</summary>
+    /// <summary>A blow that lands breaks an early windup, staggers by its mode and flinches a gunner's aim.</summary>
     private void Land(EntityUid attacker, EntityUid target, EntityUid weapon, WGMeleeCombatantComponent? defender,
         WGMeleeModePrototype mode, float damage, bool heavy)
     {
@@ -313,11 +282,28 @@ public sealed partial class WGMeleeCombatSystem
             Wind(target, mode.StaggerStamina * damage, attacker, weapon);
         }
 
-        // Landing a melee blow on someone holding a gun kicks their aim. StaggerGunner holds their fire, once it's known
-        // what the blow dealt.
+        // Landing a melee blow on someone holding a gun briefly staggers their shooting and kicks their aim.
         if (attacker != target && HeldWeapon(target) is { } held && held != target &&
             TryComp<GunComponent>(held, out var gun))
         {
+            var flinch = Stat(attacker, weapon,
+                heavy ? WGMeleeStat.GunHeavyFlinchTime : WGMeleeStat.GunLightFlinchTime);
+            if (mode.StaggerStamina > 0f)
+                flinch *= 1.35f;
+            if (!HasComp<WieldableComponent>(held))
+                flinch *= 0.5f;
+
+            if (flinch > 0f)
+            {
+                var status = Status(target);
+                var until = _timing.CurTime + TimeSpan.FromSeconds(flinch);
+                if (until > status.ShootStaggerUntil)
+                {
+                    status.ShootStaggerUntil = until;
+                    Dirty(target, status);
+                }
+            }
+
             var kick = heavy ? 18f : 8f;
             gun.CurrentAngle = Angle.FromDegrees(Math.Min(gun.CurrentAngle.Degrees + kick, gun.MaxAngleModified.Degrees));
             DirtyField(held, gun, nameof(GunComponent.CurrentAngle));

@@ -1,5 +1,4 @@
 using System.Text;
-using Content.Client._WG.StaffMentions;
 using Content.Shared._WG.ChatInput;
 using Content.Shared.Input;
 using Robust.Client.Graphics;
@@ -304,16 +303,6 @@ public sealed class WGChatInputEdit : Control
                 args.Handle();
                 return;
             }
-        }
-
-        // Tab after an "@" completes a username for staff instead of cycling the channel.
-        if ((args.Function == ContentKeyFunctions.CycleChatChannelForward || args.Function == ContentKeyFunctions.CycleChatChannelBackward)
-            && _edit.HasKeyboardFocus()
-            && UserInterfaceManager.GetUIController<WGStaffMentionUIController>()
-                .TryComplete(this, args.Function == ContentKeyFunctions.CycleChatChannelBackward))
-        {
-            args.Handle();
-            return;
         }
 
         OnKeyBindDown?.Invoke(args);

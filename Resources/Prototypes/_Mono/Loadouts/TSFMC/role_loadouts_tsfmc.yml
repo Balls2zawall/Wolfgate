@@ -68,7 +68,7 @@
   - TsfmcJumpsuit
   - TsfmcBrigmedicGloves
   - TsfmcBackpack
-  - TsfmcBrigmedicOuterClothing #WOLFGATE(ArmorBalance): Brigmedic outer clothing group replaces regular tsf outer clothing group.
+  - TsfmcOuterClothing
   - TsfmcShoes
   - TsfmcFace
   - TsfmcBalaclava
@@ -168,7 +168,6 @@
   - TsfmcGlassesColonel
   - TsfmcBelt
   - TsfmcEarsCommander
-  - ContractorEncryptionKey # WOLFGATE: the colonel can pick extra keys, medical included, like the captain (#1496)
   - NfsdBoxSurvival
   - SheriffPDA
   - ContractorWallet

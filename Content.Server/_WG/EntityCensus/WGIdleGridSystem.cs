@@ -180,7 +180,7 @@ public sealed partial class WGIdleGridSystem : EntitySystem
     }
 
     /// <summary>Adds up a finished census's idle grids, for the gauges and the log.</summary>
-    public void Report(WGCensus census, bool log = true)
+    public void Report(WGCensus census)
     {
         var grids = new int[Minutes.Length, (int) WGCensusKind.Count];
         foreach (var (grid, count) in census.GridCounts)
@@ -212,8 +212,7 @@ public sealed partial class WGIdleGridSystem : EntitySystem
                 line.Add($"{kind} {entities} on {hulls}");
             }
 
-            if (log)
-                Log.Info($"Idle grids, entities with no player near for {Minutes[i]} min: {string.Join(", ", line)}.");
+            Log.Info($"Idle grids, entities with no player near for {Minutes[i]} min: {string.Join(", ", line)}.");
         }
     }
 

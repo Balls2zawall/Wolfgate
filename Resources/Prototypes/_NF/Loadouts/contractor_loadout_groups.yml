@@ -361,7 +361,6 @@
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
   - WGLoadoutMoyoAbyssHardsuit # WOLFGATE(Moyo): the abyssal hardsuit, beside the basic one
-  - WGLoadoutClothingOuterHardsuitMaid # WOLFGATE(Clothing): the maid hardsuit, beside the basic one
   - ContractorClothingOuterHardsuitVoidParamed
   ## Mono start
   - ContractorClothingOuterHardsuitAtmos
@@ -657,7 +656,6 @@
   - ContractorOreBag
   - ContractorPlantBag
   - ContractorConstructionBag
-  - WGContractorComponentBag # WOLFGATE(TradeGoods): offered beside the construction bag (#33)
   - ContractorClothingBeltMartialBlack
   - ContractorClothingBeltPunkRandomized # Punkish (Randomized visuals)
   - ContractorClothingBeltPunkRandomizedFilled # Punkish (Randomized visuals)
@@ -1460,7 +1458,6 @@
   - ContractorDrinkShinyFlask
   - ContractorDrinkFlask
   - ContractorDrinkVacuumFlask
-  - WGContractorNeurowareStickPersonal # WOLFGATE(WolfChem): a synthetic's flask
   - ContractorFlashlightLantern
   - ContractorCardBoxBlack
   - ContractorWristwatch
@@ -1471,7 +1468,6 @@
   - ContractorBasketball
   - ContractorFootball
   - ContractorBeachBall
-  - WGContractorTennisBall # WOLFGATE(TennisBall): a free trinket like the other balls
   - ContractorCrayonBox
   #- ContractorSoapNT
   # Frontier - try to mirror the upstream trinkets here, but only if they arent job role restricted in some weird way
@@ -1529,13 +1525,13 @@
   minLimit: 0
   maxLimit: 5
   loadouts:
-#  - ContractorEncryptionKeyTraffic # WOLFGATE(BuiltInRadio): shortband is built into every headset
+  - ContractorEncryptionKeyTraffic
   - ContractorEncryptionKeyMedical
   - ContractorEncryptionKeyCargo
   - ContractorEncryptionKeyEngineering
   - ContractorEncryptionKeyScience
-#  fallbacks: # WOLFGATE(BuiltInRadio): shortband is built into every headset
-#  - ContractorEncryptionKeyTraffic # WOLFGATE(BuiltInRadio)
+  fallbacks:
+  - ContractorEncryptionKeyTraffic
 
 - type: loadoutGroup
   id: ContractorWallet

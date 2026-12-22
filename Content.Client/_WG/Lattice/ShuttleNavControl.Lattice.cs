@@ -70,8 +70,6 @@ public partial class ShuttleNavControl
             _wgAnchors.Add((field.Anchors[i], field.Strengths[i]));
         }
 
-        // A survey array reads through the static near its own ship.
-        var scoped = EntManager.System<WGLatticeViewSystem>().SurveyScope(out var scopeCentre, out var scopeRange);
         var size = PixelSize;
         var cell = WgStaticCell * UIScale;
         var columns = (int) MathF.Ceiling(size.X / cell);
@@ -86,8 +84,7 @@ public partial class ShuttleNavControl
             {
                 var view = new Vector2((x + 0.5f) * cell, (y + 0.5f) * cell);
                 var world = Vector2.Transform(view, viewToWorld);
-                var inCoda = WGLatticeMath.Band(WGLatticeMath.Field(world, _wgAnchors, profile.Reach), field.Thresholds) >= profile.HazardBand
-                             && !(scoped && (world - scopeCentre).LengthSquared() <= scopeRange * scopeRange);
+                var inCoda = WGLatticeMath.Band(WGLatticeMath.Field(world, _wgAnchors, profile.Reach), field.Thresholds) >= profile.HazardBand;
                 _wgCoda[y * columns + x] = inCoda;
                 if (!inCoda)
                     continue;
@@ -164,8 +161,7 @@ public partial class ShuttleNavControl
     {
         var time = (float) IoCManager.Resolve<IGameTiming>().RealTime.TotalSeconds;
         DrawWgLatticeStatic(handle, worldToView, map, time);
-        var view = EntManager.System<WGLatticeViewSystem>();
-        if (!view.InHazardBand() || view.SurveyScope(out _, out _))
+        if (!EntManager.System<WGLatticeViewSystem>().InHazardBand())
             return;
 
         var dark = WgDeadZoneColor;

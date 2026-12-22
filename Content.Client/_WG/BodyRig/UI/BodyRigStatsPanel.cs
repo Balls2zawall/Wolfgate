@@ -1,4 +1,3 @@
-using Content.Shared._WG.CharacterSize;
 using System.Linq;
 using Content.Client._WG.Stylesheets;
 using Content.Shared._WG.BodyRig;
@@ -17,6 +16,13 @@ public sealed partial class BodyRigStatsPanel : BoxContainer
 
     private readonly List<BodyRigStat> _stats = new();
 
+    private BodyRigSystem? _bodies;
+
+    /// <summary>The saved body shown, and the species that wears it.</summary>
+    private (string Hash, string Species)? _wanted;
+
+    private (string Hash, string Species)? _shown;
+
     /// <summary>What is listed, for the tests.</summary>
     public IReadOnlyList<BodyRigStat> Stats => _stats;
 
@@ -29,17 +35,77 @@ public sealed partial class BodyRigStatsPanel : BoxContainer
         HorizontalExpand = true;
     }
 
-    /// <summary>Replace stale measurements while the profile waits for its custom body.</summary>
-    public void ShowPending(bool missing)
+    protected override void EnteredTree()
     {
-        Clear(missing ? "wg-body-rig-stats-missing" : "wg-body-rig-stats-loading");
+        base.EnteredTree();
+        if (!_entMan.TrySystem(out _bodies))
+            return;
+
+        _bodies.BodyLoaded += OnBody;
+        _bodies.BodyMissing += OnBody;
+        Fetch();
     }
 
-    /// <summary>Show the same metrics used to fit the body at spawn.</summary>
-    public void Show(BodyRigData? rig, CharacterSizeMetrics metrics, string? species)
+    protected override void ExitedTree()
     {
-        var stats = _entMan.System<BodyRigShapeSystem>().Stats(rig, metrics, species);
-        if (_differences && rig != null)
+        base.ExitedTree();
+        if (_bodies == null)
+            return;
+
+        _bodies.BodyLoaded -= OnBody;
+        _bodies.BodyMissing -= OnBody;
+        _bodies = null;
+    }
+
+    private void OnBody(string hash)
+    {
+        if (_wanted?.Hash != hash)
+            return;
+
+        _shown = null;
+        Fetch();
+    }
+
+    /// <summary>Shows a saved body, once it is here. Null shows nothing.</summary>
+    public void Show(string? hash, string species)
+    {
+        _wanted = hash != null ? (hash, species) : null;
+        if (_wanted == null)
+        {
+            _shown = null;
+            Clear(null);
+        }
+
+        Fetch();
+    }
+
+    private void Fetch()
+    {
+        if (_bodies == null || _wanted is not { } wanted || _shown == wanted)
+            return;
+
+        if (!_bodies.TryGetBody(wanted.Hash, out var rig))
+        {
+            Clear(_bodies.IsMissing(wanted.Hash) ? "wg-body-rig-stats-missing" : "wg-body-rig-stats-loading");
+            return;
+        }
+
+        _shown = wanted;
+        Show(rig, BodyRigSize.Silhouette(rig), wanted.Species);
+    }
+
+    /// <summary>Shows a body, or that there is none.</summary>
+    /// <param name="silhouette">What it shows (<see cref="BodyRigSize.Silhouette"/>).</param>
+    public void Show(BodyRigData? rig, int silhouette, string? species)
+    {
+        if (rig == null)
+        {
+            Clear("wg-body-rig-stats-species");
+            return;
+        }
+
+        var stats = _entMan.System<BodyRigShapeSystem>().Stats(rig, silhouette, species);
+        if (_differences)
             stats.RemoveAll(stat => stat.Tone == BodyRigStatTone.Same);
 
         if (stats.Count == 0)
@@ -87,8 +153,7 @@ public sealed partial class BodyRigStatsPanel : BoxContainer
     {
         var loc = $"wg-body-rig-stat-{stat.Id}";
         var name = Loc.GetString(loc, ("name", stat.Name));
-        var args = Arguments(stat);
-        var value = new Label { Text = Loc.GetString($"{loc}-value", args) };
+        var value = new Label { Text = Loc.GetString($"{loc}-value", Arguments(stat)) };
         switch (stat.Tone)
         {
             case BodyRigStatTone.Better:
@@ -106,7 +171,7 @@ public sealed partial class BodyRigStatsPanel : BoxContainer
             HorizontalExpand = true,
             // Controls get no tooltip otherwise.
             MouseFilter = MouseFilterMode.Pass,
-            ToolTip = $"{name}: {Loc.GetString($"{loc}-tooltip", args)}",
+            ToolTip = $"{name}: {Loc.GetString($"{loc}-tooltip", Arguments(stat))}",
             Children = { new Label { Text = name, ClipText = true, HorizontalExpand = true }, value },
         };
     }

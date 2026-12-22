@@ -7,7 +7,7 @@ namespace Content.Shared._Shitmed.Targeting;
 /// <summary>
 /// Controls entity limb targeting for actions.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)] // WOLFGATE(LimbTargeting): the status doll redraws on each state
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class TargetingComponent : Component
 {
     [ViewVariables, AutoNetworkedField]

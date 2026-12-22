@@ -169,7 +169,6 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         // WOLFGATE END
         Gui.TargetWindow.OnGhostnadoClicked += OnGhostnadoClicked;
         Gui.GhostRespawnPressed += GuiOnGhostRespawnPressed;
-        UpdateRespawn(_respawn?.RespawnResetTime); // WOLFGATE(Respawn): a GUI loaded after the timer arrived showed the button as ready
         UpdateGui();
     }
 

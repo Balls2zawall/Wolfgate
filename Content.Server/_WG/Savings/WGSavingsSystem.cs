@@ -47,9 +47,6 @@ public sealed class WGSavingsSystem : EntitySystem
     /// <summary>Accounts with a transfer in flight; a second click waits for the first.</summary>
     private readonly HashSet<NetUserId> _pending = new();
 
-    /// <summary>What each body has moved from its bank to savings this round, less what it moved back.</summary>
-    private readonly Dictionary<EntityUid, long> _moved = new();
-
     public override void Initialize()
     {
         base.Initialize();
@@ -140,7 +137,6 @@ public sealed class WGSavingsSystem : EntitySystem
             }
 
             Task saved;
-            var before = bank.Balance;
             if (toSavings)
             {
                 if (!_bank.TryBankWithdraw(player, amount))
@@ -164,9 +160,6 @@ public sealed class WGSavingsSystem : EntitySystem
                     return;
                 }
             }
-
-            // Read off the bank, since a deposit's tax never reaches it.
-            _moved[player] = _moved.GetValueOrDefault(player) + before - bank.Balance;
 
             _popup.PopupEntity(Loc.GetString(toSavings ? "wg-savings-moved-to-savings" : "wg-savings-moved-to-bank",
                 ("amount", BankSystemExtensions.ToSpesoString(amount))), player, player);
@@ -222,15 +215,8 @@ public sealed class WGSavingsSystem : EntitySystem
             PayRoundInterest();
     }
 
-    /// <summary>What a body has moved from its bank to savings this round, less what it moved back.</summary>
-    public long NetMoved(EntityUid body)
-    {
-        return _moved.GetValueOrDefault(body);
-    }
-
     private void OnCleanup(RoundRestartCleanupEvent ev)
     {
-        _moved.Clear();
         _firstSpawn.Clear();
         _cryoAt.Clear();
     }

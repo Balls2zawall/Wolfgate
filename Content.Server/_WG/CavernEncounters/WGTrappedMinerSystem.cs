@@ -1,4 +1,3 @@
-using Content.Server._WG.Numob;
 using System.Numerics;
 using Content.Server.Chat.Systems;
 using Content.Server.Stack;
@@ -11,22 +10,16 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._WG.CavernEncounters;
 
-/// <summary>
-/// Frees a trapped miner when a rock of his collapse is dug out: he thanks his rescuers, leaves them spesos and walks
-/// off, as a <see cref="MobCommandSystem"/> move under <see cref="CommandIssuer"/>.
-/// </summary>
+/// <summary>Frees a trapped miner when a rock of his collapse is dug out: he thanks his rescuers, leaves them spesos and walks off.</summary>
 public sealed partial class WGTrappedMinerSystem : EntitySystem
 {
-    /// <summary>The <see cref="MobCommandSystem"/> issuer of the freed miner's walk off.</summary>
-    public const string CommandIssuer = "trapped-miner";
-
     [Dependency] private ChatSystem _chat = default!;
-    [Dependency] private MobCommandSystem _commands = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StackSystem _stack = default!;
+    [Dependency] private WGCavernWalkerSystem _walker = default!;
 
     /// <summary>Nobody within this many tiles lets a freed miner vanish.</summary>
     private const float WatchRange = 20f;
@@ -38,14 +31,6 @@ public sealed partial class WGTrappedMinerSystem : EntitySystem
 
         // While the rock still stands where it was; by its components' shutdown it has left the map.
         SubscribeLocalEvent<WGCavernCollapseRockComponent, EntityTerminatingEvent>(OnRockTerminating);
-        SubscribeLocalEvent<WGTrappedMinerComponent, MobCommandEndedEvent>(OnCommandEnded);
-    }
-
-    /// <summary>His walk off ended, there or not.</summary>
-    private void OnCommandEnded(Entity<WGTrappedMinerComponent> ent, ref MobCommandEndedEvent args)
-    {
-        if (args.Issuer == CommandIssuer)
-            ent.Comp.LeaveTo = null;
     }
 
     private void OnRockTerminating(Entity<WGCavernCollapseRockComponent> ent, ref EntityTerminatingEvent args)
@@ -85,20 +70,7 @@ public sealed partial class WGTrappedMinerSystem : EntitySystem
             _stack.SpawnMultiple("SpaceCash", miner.Comp.Reward, Transform(miner).Coordinates);
 
         var angle = _random.NextFloat(MathF.Tau);
-        var to = Transform(miner).Coordinates.Offset(new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * miner.Comp.LeaveDistance);
-        if (_commands.Command(miner, MobCommand.MoveTo(to, fight: false, issuer: CommandIssuer)))
-            miner.Comp.LeaveTo = to;
-    }
-
-    /// <summary>Where the freed miner walks off to, while he does.</summary>
-    public bool Goal(EntityUid uid, out EntityCoordinates coordinates)
-    {
-        coordinates = default;
-        if (!TryComp<WGTrappedMinerComponent>(uid, out var miner) || !miner.Freed || miner.LeaveTo is not { } spot)
-            return false;
-
-        coordinates = spot;
-        return true;
+        _walker.WalkTo(miner, Transform(miner).Coordinates.Offset(new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * miner.Comp.LeaveDistance));
     }
 
     /// <inheritdoc/>

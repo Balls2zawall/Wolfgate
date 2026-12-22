@@ -226,10 +226,6 @@
   id: ChairWood
   parent: UnanchoredChairBase
   components:
-  # WOLFGATE(CharacterSize) START: limit the load on wooden chairs
-  - type: WGCloseSeat
-    massLimit: 160
-  # WOLFGATE END
   - type: RangedDamageSound # WOLFGATE(Weapons): material bullet impacts
     soundGroups:
       Brute:

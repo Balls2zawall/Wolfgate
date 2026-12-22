@@ -1,6 +1,6 @@
 - type: stack
   id: FederationMilitaryCredit
-  name: UN military credit # WOLFGATE: the UN fleet's credit; the faction rewrite never calls the TSF the Federation
+  name: federation military credit
   icon: _NF/Objects/Specific/Security/frontieruplinkcoin.rsi
   spawn: FederationMilitaryCredit1
 

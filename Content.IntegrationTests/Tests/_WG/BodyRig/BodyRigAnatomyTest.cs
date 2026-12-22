@@ -365,7 +365,7 @@ public sealed class BodyRigAnatomyTest : InteractionTest
         }
     }
 
-    /// <summary>Underwear covers a custom body only when its player has it drawn there.</summary>
+    /// <summary>Underwear that a custom body isn't drawn with covers nothing.</summary>
     [Test]
     public async Task UndrawnUnderwearCoversNothing()
     {
@@ -376,13 +376,8 @@ public sealed class BodyRigAnatomyTest : InteractionTest
             Assert.That(GenitalCoverageSystem.HasVisibleUndergarment(humanoid, UndergarmentSlot.Bottom), Is.True);
         });
         await Wear();
-        await Server.WaitAssertion(() =>
-        {
-            var humanoid = SEntMan.GetComponent<HumanoidAppearanceComponent>(SPlayer);
-            Assert.That(GenitalCoverageSystem.HasVisibleUndergarment(humanoid, UndergarmentSlot.Bottom), Is.False);
-            humanoid.BodyRigUnderwear = true;
-            Assert.That(GenitalCoverageSystem.HasVisibleUndergarment(humanoid, UndergarmentSlot.Bottom), Is.True);
-        });
+        await Server.WaitAssertion(() => Assert.That(
+            GenitalCoverageSystem.HasVisibleUndergarment(SEntMan.GetComponent<HumanoidAppearanceComponent>(SPlayer), UndergarmentSlot.Bottom), Is.False));
     }
 
     /// <summary>A flipped item is mirrored about its own middle and turned after.</summary>

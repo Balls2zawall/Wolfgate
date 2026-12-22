@@ -10,9 +10,6 @@ namespace Content.Shared._WG.Xenonids.Projectile.Spit.Charge;
 [Access(typeof(XenoSpitSystem), typeof(XenoAcidBlastSystem))]
 public sealed partial class UserAcidedComponent : Component
 {
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
-    public TimeSpan AppliedAt;
-
     [DataField, AutoNetworkedField]
     public DamageSpecifier Damage = new();
 

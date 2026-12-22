@@ -10,10 +10,6 @@
   reward: 20850, 24500
   minutes: 55
   weight: 4
-  bonuses:
-  - !type:WGContractBonusFast {}
-  rival:
-    contractor: WGContractorHalcyon
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -25,7 +21,7 @@
       count: 10, 20
     - entity: DrinkWaterBottleFull
       count: 10, 20
-    - entity: Medkit
+    - entity: MedkitFilled
       count: 1, 2
       value: 600
 
@@ -41,11 +37,7 @@
   minutes: 60
   weight: 3
   harms:
-    WGContractorHalcyon: 100
-  bonuses:
-  - !type:WGContractBonusFast {}
-  rival:
-    contractor: WGContractorHalcyon
+    WGContractorHalcyon: 1
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -68,10 +60,6 @@
   reward: 18350, 25750
   minutes: 55
   weight: 3
-  bonuses:
-  - !type:WGContractBonusFast {}
-  rival:
-    contractor: WGContractorHalcyon
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -96,16 +84,7 @@
   minutes: 70
   weight: 2.4
   harms:
-    WGContractorHalcyon: 100
-  bonuses:
-  - !type:WGContractBonusFast {}
-  twists:
-  - !type:WGContractTwistAmbush
-    message: wg-contract-twist-ambush-dropoff
-    encounter: WGContractTargetRaiderPair
-    at: Destination
-    chance: 0.15
-    pay: 0.3
+    WGContractorHalcyon: 1
   objective: !type:WGContractCourier
     package: WGContractFreightSupplies
     count: 4, 6
@@ -125,15 +104,6 @@
   deposit: 2000
   minutes: 60
   weight: 2.4
-  bonuses:
-  - !type:WGContractBonusFast {}
-  twists:
-  - !type:WGContractTwistAmbush
-    message: wg-contract-twist-ambush-dropoff
-    encounter: WGContractTargetRaiderPair
-    at: Destination
-    chance: 0.15
-    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightLuxury
     count: 2, 4
@@ -152,8 +122,6 @@
   reward: 7000, 9800
   minutes: 50
   weight: 1.5
-  bonuses:
-  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractParcel
     count: 1, 2
@@ -174,18 +142,10 @@
   minutes: 55
   crewBonus: 0.25
   weight: 1.2
-  bonuses:
-  - !type:WGContractBonusNoDeaths {}
-  twists:
-  - !type:WGContractTwistAmbush
-    message: wg-contract-twist-target-friends
-    encounter: WGContractTargetClaimJumper
-    friends: true
-    chance: 0.15
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetSmuggler ]
-    minDistance: 6000
-    maxDistance: 9500
+    minDistance: 3500
+    maxDistance: 5500
 
 - type: wgContract
   id: WGContractCamelotManifest
@@ -199,22 +159,6 @@
   minutes: 55
   crewBonus: 0.25
   weight: 1
-  bonuses:
-  - !type:WGContractBonusNoDeaths {}
-  twists:
-  - !type:WGContractTwistAmbush
-    message: wg-contract-twist-rival-crew
-    encounter: WGContractTargetClaimJumper
-    chance: 0.15
-  - !type:WGContractTwistTrap
-    message: wg-contract-twist-trapped
-    chance: 0.15
-    pay: 0.2
-    spawns:
-    - entity: LandMineExplosive
-      count: 2, 4
-  rival:
-    contractor: WGContractorHalcyon
   objective: !type:WGContractRecovery
     item: WGContractCargoManifest
     minDistance: 3500
@@ -236,8 +180,6 @@
   minutes: 70
   crewBonus: 0.25
   weight: 1
-  bonuses:
-  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractEscort
     encounters: [ WGContractEscortLight ]
     perKilometre: 1400
@@ -260,13 +202,6 @@
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
-  bonuses:
-  - !type:WGContractBonusNoDeaths {}
-  twists:
-  - !type:WGContractTwistAmbush
-    message: wg-contract-twist-rival-crew
-    encounter: WGContractTargetClaimJumper
-    chance: 0.15
   objective: !type:WGContractTow
     range: 150
     minDistance: 3500
@@ -295,16 +230,7 @@
   minutes: 45
   weight: 0.8
   harms:
-    WGContractorTSFRequisitions: 100
-  bonuses:
-  - !type:WGContractBonusFast {}
-  twists:
-  - !type:WGContractTwistAmbush
-    message: wg-contract-twist-ambush-dropoff
-    encounter: WGContractTargetRaiderPair
-    at: Destination
-    chance: 0.15
-    pay: 0.3
+    WGContractorTSFRequisitions: 1
   objective: !type:WGContractCourier
     package: WGContractDiplomaticPouch
     from: Contractor
@@ -323,15 +249,6 @@
   deposit: 2500
   minutes: 60
   weight: 2.4
-  bonuses:
-  - !type:WGContractBonusFast {}
-  twists:
-  - !type:WGContractTwistAmbush
-    message: wg-contract-twist-ambush-dropoff
-    encounter: WGContractTargetRaiderPair
-    at: Destination
-    chance: 0.15
-    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightPlasma
     count: 3, 5
@@ -355,13 +272,6 @@
   minutes: 55
   crewBonus: 0.25
   weight: 1
-  bonuses:
-  - !type:WGContractBonusNoDeaths {}
-  twists:
-  - !type:WGContractTwistAmbush
-    message: wg-contract-twist-rival-crew
-    encounter: WGContractTargetClaimJumper
-    chance: 0.15
   objective: !type:WGContractRepair
     infestation:
     - entity: MobCarpSalvage
@@ -387,13 +297,6 @@
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
-  bonuses:
-  - !type:WGContractBonusNoDeaths {}
-  twists:
-  - !type:WGContractTwistAmbush
-    message: wg-contract-twist-rival-crew
-    encounter: WGContractTargetClaimJumper
-    chance: 0.15
   objective: !type:WGContractTow
     minDistance: 2500
     maxDistance: 4000
@@ -413,8 +316,6 @@
   deposit: 1000
   minutes: 40
   weight: 1.2
-  bonuses:
-  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractPicket
     encounters: [ WGContractTargetClaimJumper ]
     duration: 360
@@ -431,8 +332,6 @@
   deposit: 1000
   minutes: 70
   weight: 1.1
-  bonuses:
-  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractInspect
     wrecks: []
     planet:

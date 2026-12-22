@@ -1,1 +1,1 @@
-ui-options-wg-show-my-typing = Show Others When I'm Typing
+ui-options-wg-show-my-typing = Show others when I'm typing

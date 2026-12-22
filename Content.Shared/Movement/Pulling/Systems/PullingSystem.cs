@@ -230,22 +230,15 @@ public sealed partial class PullingSystem : EntitySystem
 
     private void OnRefreshMovespeed(EntityUid uid, PullerComponent component, RefreshMovementSpeedModifiersEvent args)
     {
-        // WOLFGATE(CharacterSize) START: share drag modifiers with haul frames
-        // if (TryComp<HeldSpeedModifierComponent>(component.Pulling, out var heldMoveSpeed) && component.Pulling.HasValue)
-        // {
-        //     var (walkMod, sprintMod) =
-        //         _clothingMoveSpeed.GetHeldMovementSpeedModifiers(component.Pulling.Value, heldMoveSpeed);
-        //     args.ModifySpeed(walkMod, sprintMod);
-        //     return;
-        // }
-
-        // args.ModifySpeed(component.WalkSpeedModifier, component.SprintSpeedModifier);
-        if (component.Pulling is not { } load)
+        if (TryComp<HeldSpeedModifierComponent>(component.Pulling, out var heldMoveSpeed) && component.Pulling.HasValue)
+        {
+            var (walkMod, sprintMod) =
+                _clothingMoveSpeed.GetHeldMovementSpeedModifiers(component.Pulling.Value, heldMoveSpeed);
+            args.ModifySpeed(walkMod, sprintMod);
             return;
+        }
 
-        var (walk, sprint) = WgDragModifiers(uid, component, load);
-        args.ModifySpeed(walk, sprint);
-        // WOLFGATE END
+        args.ModifySpeed(component.WalkSpeedModifier, component.SprintSpeedModifier);
     }
 
     private void OnPullableMoveInput(EntityUid uid, PullableComponent component, ref MoveInputEvent args)

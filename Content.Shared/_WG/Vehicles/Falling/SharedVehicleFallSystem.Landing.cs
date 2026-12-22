@@ -130,14 +130,13 @@ public abstract partial class SharedVehicleFallSystem
         Vector2 localPosition,
         Angle localRotation,
         List<EntityUid>? mobs,
-        List<(EntityUid Target, VehicleSmashSettings Settings)>? smashables,
-        EntityUid? requiredGrid = null)
+        List<(EntityUid Target, VehicleSmashSettings Settings)>? smashables)
     {
         var pose = new PhysicsTransform(localPosition, localRotation);
 
         foreach (var sample in _landingSamples)
         {
-            if (!HasFloorAt(mapId, PhysicsTransform.Mul(gridTx, PhysicsTransform.Mul(pose, sample)), requiredGrid))
+            if (!HasFloorAt(mapId, PhysicsTransform.Mul(gridTx, PhysicsTransform.Mul(pose, sample))))
                 return false;
         }
 

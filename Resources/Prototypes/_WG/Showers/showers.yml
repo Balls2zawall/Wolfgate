@@ -5,9 +5,6 @@
   placement:
     mode: SnapgridCenter
   components:
-  - type: ShipRepairable
-    repairTime: 4
-    repairCost: 8
   - type: Transform
     anchored: true
   - type: Physics

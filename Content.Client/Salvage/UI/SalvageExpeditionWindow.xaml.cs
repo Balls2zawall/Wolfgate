@@ -51,7 +51,6 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
         _cooldown = state.Cooldown;
         _nextOffer = state.NextOffer;
         Container.DisposeAllChildren();
-        WgShowNoSites(state); // WOLFGATE(PlanetExpeditions): says so when no site is free
 
         for (var i = 0; i < state.Missions.Count; i++)
         {
@@ -317,7 +316,6 @@ public sealed partial class SalvageExpeditionWindow : FancyWindow,
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        WgUpdateNoSites(); // WOLFGATE(PlanetExpeditions)
 
         if (_claimed)
         {

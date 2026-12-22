@@ -1,14 +1,12 @@
-# WOLFGATE: the UN fleet's credit is UNMC; the faction rewrite never calls the TSF the Federation
 contraband-price-gun-pricing-result = The device deems {THE($object)} to be worth {$price ->
-    [0] no UNMC.
-    [one] {$price} UNMC.
-    *[other] {$price} UNMC.
+    [0] no FMCs.
+    [one] {$price} FMC.
+    *[other] {$price} FMCs.
 }
 
 contraband-price-gun-verb-text = Appraisal
 contraband-price-gun-verb-message = Appraise {THE($object)}.
-# WOLFGATE: the UN fleet's credit is UNMC; the faction rewrite never calls the TSF the Federation
-contraband-price-gun-pricing-result-none = The device deems {THE($object)} to be worth no UNMC.
+contraband-price-gun-pricing-result-none = The device deems {THE($object)} to be worth no FMCs.
 
 pirate-contraband-price-gun-pricing-result = Skizzit's says {THE($object)} {$price ->
     [0] isn't worth any data chits.

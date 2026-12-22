@@ -12,9 +12,6 @@ public sealed partial class WGAugmentTraitSlotsPrototype : IPrototype
     [IdDataField]
     public string ID { get; private set; } = default!;
 
-    /// <summary>The trait installs cyberware incompatible with genetic adaptations.</summary>
-    [DataField] public bool Cybernetic;
-
     [DataField(required: true)]
     public List<WGAugmentSlot> Slots = new();
 }

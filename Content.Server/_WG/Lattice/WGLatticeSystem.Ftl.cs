@@ -36,10 +36,6 @@ public sealed partial class WGLatticeSystem
     /// <summary>Whether FTL drives work at a point; true off a map with a Lattice.</summary>
     public bool FtlWorksAt(MapCoordinates point)
     {
-        if (BandOf(point, out var profile) is { Ftl: false })
-            return false;
-
-        return profile == null || !_maps.TryGetMap(point.MapId, out var map) || !TryComp<WGLatticeFieldComponent>(map, out var field)
-            || !FtlDeadBeneath(map.Value, point.Position, field, profile);
+        return BandOf(point, out _) is not { Ftl: false };
     }
 }

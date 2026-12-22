@@ -117,7 +117,6 @@ namespace Content.Client.VendingMachines.UI
         {
             UpdateBalance(balance); // Frontier
             UpdateCashSlotBalance(cashSlotBalance); // Frontier
-            WgShowTerms(); // WOLFGATE(ShipCommand): say why the viewer's prices differ, if they do
 
             if (inventory.Count == 0 && VendingContents.Visible)
             {
@@ -160,8 +159,6 @@ namespace Content.Client.VendingMachines.UI
                 var cost = 0; // mono
                 if (requiresCash) // frontier
                     cost = WgLivePrice(entry.ID, GetPrice(entry, prototype, priceModifier)); // WOLFGATE(TradeGoods): trade vendors show the station's live price
-                // WOLFGATE(ShipCommand): the viewer's own price, from their standing or a ship's rules, where it differs
-                cost = WgCustomerPrice(entry.ID, cost);
 
                 string itemText;
 

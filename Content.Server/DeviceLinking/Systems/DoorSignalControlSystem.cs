@@ -1,4 +1,3 @@
-using Content.Server._WG.BlastDoors; // WOLFGATE(BlastDoors)
 using Content.Server.DeviceLinking.Components;
 using Content.Server.Doors.Systems;
 using Content.Shared.DeviceLinking;
@@ -15,7 +14,6 @@ namespace Content.Server.DeviceLinking.Systems
     {
         [Dependency] private DoorSystem _doorSystem = default!;
         [Dependency] private DeviceLinkSystem _signalSystem = default!;
-        [Dependency] private WGCrushingDoorRetrySystem _wgCrushing = default!; // WOLFGATE(BlastDoors)
 
         public override void Initialize()
         {
@@ -45,7 +43,6 @@ namespace Content.Server.DeviceLinking.Systems
             {
                 if (state == SignalState.High || state == SignalState.Momentary)
                 {
-                    _wgCrushing.StopTrying(uid); // WOLFGATE(BlastDoors): a door still trying to close stays open
                     if (door.State == DoorState.Closed)
                         _doorSystem.TryOpen(uid, door);
                 }
@@ -54,26 +51,15 @@ namespace Content.Server.DeviceLinking.Systems
             {
                 if (state == SignalState.High || state == SignalState.Momentary)
                 {
-                    // WOLFGATE(BlastDoors) START: a blast door that is blocked keeps trying, or it falls out of step with the rest
-                    // if (door.State == DoorState.Open)
-                    //     _doorSystem.TryClose(uid, door);
-                    if (door.State == DoorState.Open && !_doorSystem.TryClose(uid, door))
-                        _wgCrushing.KeepTrying(uid);
-                    // WOLFGATE END
+                    if (door.State == DoorState.Open)
+                        _doorSystem.TryClose(uid, door);
                 }
             }
             else if (args.Port == component.TogglePort)
             {
                 if (state == SignalState.High || state == SignalState.Momentary)
                 {
-                    // WOLFGATE(BlastDoors) START: one still trying to close counts as shut, as the doors linked with it are
-                    // _doorSystem.TryToggleDoor(uid, door);
-                    if (_wgCrushing.StopTrying(uid))
-                        return;
-
-                    if (!_doorSystem.TryToggleDoor(uid, door))
-                        _wgCrushing.KeepTrying(uid);
-                    // WOLFGATE END
+                    _doorSystem.TryToggleDoor(uid, door);
                 }
             }
             else if (args.Port == component.InBolt)

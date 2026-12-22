@@ -127,9 +127,8 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
                         // A hull that broke up left its walls on the severed sections, or on the planet it struck. It
                         // is taken away when its replacement is built, in OnRepairDoAfter. On any other grid the
                         // original still exists, as upstream has it: carried off to another ship, it is not built again.
-                        // A gun lying loose aboard the hull itself, shot off its hardpoint, is debris too.
                         var origXform = Transform(origUid.Value);
-                        if (origXform.GridUid != null && !_wgSections.IsDebrisOf(origUid.Value, targetGrid.Owner))
+                        if (origXform.GridUid != null && !_wgSections.IsDebrisOf(origXform.GridUid, targetGrid.Owner))
                         {
                             alreadyExists = true;
                             continue;
@@ -175,7 +174,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
                 if (needsRepair && enough)
                 {
                     // WOLFGATE(ShipRepair): never rebuild under another grid, where a detached section belongs, or onto something anchored there since.
-                    if (!_wgSections.CanRebuildEntityAt(ent, args.User, targetGrid, spec, repairData))
+                    if (!_wgSections.CanRebuildEntityAt(ent, args.User, targetGrid, repairData.EntityPalette[spec.ProtoIndex], _wgSections.TileOf(targetGrid, spec.LocalPosition), repairData, chunk))
                         return;
 
                     StartRepair(ent, args.User, targetGrid, gridIndices, delay, cost, id);
@@ -250,7 +249,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
                 return;
 
             // WOLFGATE(ShipRepair): a grid, or something anchored, may have moved into the spot while the repair ran.
-            if (!_wgSections.CanRebuildEntityAt(ent, args.User, targetGrid, spec, repairData))
+            if (!_wgSections.CanRebuildEntityAt(ent, args.User, targetGrid, repairData.EntityPalette[spec.ProtoIndex], _wgSections.TileOf(targetGrid, spec.LocalPosition), repairData, chunk))
                 return;
 
             // this is technically copypaste code but it's different each time
@@ -261,7 +260,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
                 RaiseLocalEvent(origUid.Value, ref ev);
                 // abort if we can't repair now
                 // WOLFGATE(ShipRepair) START: an unhandled query blocks unless the original is debris of this hull.
-                if (ev.Handled ? !ev.Repairable : !_wgSections.IsDebrisOf(origUid.Value, targetGrid))
+                if (ev.Handled ? !ev.Repairable : !_wgSections.IsDebrisOf(Transform(origUid.Value).GridUid, targetGrid))
                     return;
 
                 // Block or consume, as upstream has it for an original off every grid: left standing, the debris
@@ -283,8 +282,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             spec.OriginalEntity = GetNetEntity(spawned);
 
             var dirtMsg = new RepairEntityMessage(GetNetEntity(targetGrid), args.TargetGridIndices, args.RepairId.Value, spec);
-            if (!WgSpendCover(targetGrid, repairData, chunk, args.RepairId.Value)) // WOLFGATE(ShipRepair): a paid-for part leaves the snapshot once rebuilt
-                RaiseNetworkEvent(dirtMsg); // WOLFGATE(ShipRepair)
+            RaiseNetworkEvent(dirtMsg);
         }
         else
         {

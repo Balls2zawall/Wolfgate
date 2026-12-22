@@ -1,13 +1,11 @@
 using System.Linq;
 using Content.Server._NF.SectorServices;
 using Content.Server.StationRecords;
-using Content.Shared._Mono.Company; // WOLFGATE(Asf)
 using Content.Shared._NF.BountyContracts;
 using Content.Shared.Access.Components;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.IdentityManagement;
 using Content.Shared.PDA;
-using Content.Shared.Roles; // WOLFGATE(Asf)
 using Content.Shared.StationRecords;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -72,8 +70,6 @@ public sealed partial class BountyContractSystem
         return new BountyContractListUiState(newCollection.Value, GetReadableCollections(loaderUid), contracts, isAllowedCreate, isAllowedRemove, GetNetEntity(loaderUid), cartridge.Comp.NotificationsEnabled);
     }
 
-    private static readonly ProtoId<CompanyPrototype> WgUnlistedCompany = "WGAsf"; // WOLFGATE(Asf): whose crew can't be picked as a contract's target
-
     private BountyContractCreateUiState GetCreateState(Entity<BountyContractsCartridgeComponent> cartridge, ProtoId<BountyContractCollectionPrototype> collection)
     {
         var bountyTargets = new HashSet<BountyContractTargetInfo>();
@@ -92,11 +88,6 @@ public sealed partial class BountyContractSystem
             var icRecords = _records.GetRecordsOfType<GeneralStationRecord>(uid);
             foreach (var (_, icRecord) in icRecords)
             {
-                // WOLFGATE(Asf) START: ASF crew have a record at their station and on ships they buy, but aren't listed as targets
-                if (_proto.TryIndex<JobPrototype>(icRecord.JobPrototype, out var job) && job.AssignedCompany == WgUnlistedCompany)
-                    continue;
-                // WOLFGATE END
-
                 var target = new BountyContractTargetInfo
                 {
                     Name = icRecord.Name,

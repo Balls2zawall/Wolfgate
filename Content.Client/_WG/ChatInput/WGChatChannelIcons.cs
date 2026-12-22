@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Client._WG.FontAwesome;
 using Content.Client.Resources;
 using Content.Shared.Chat;
 using Content.Shared.Radio;
@@ -14,10 +13,12 @@ namespace Content.Client._WG.ChatInput;
 
 /// <summary>
 /// The chat's icons: one per chat channel, one per radio channel, and the input's buttons. They are white Font Awesome
-/// textures from <see cref="WGFontAwesome"/>, tinted the channel's colour where they are drawn.
+/// glyphs, tinted the channel's colour where they are drawn; see Tools/_WG/ChatInput/gen_chat_icons.py.
 /// </summary>
 public static class WGChatChannelIcons
 {
+    private const string Folder = "/Textures/_WG/ChatInput/Icons/";
+
     public const string Compose = "pen-to-square";
     public const string Help = "circle-question";
     public const string Filter = "filter";
@@ -34,7 +35,7 @@ public static class WGChatChannelIcons
     /// <summary>The texture path of the icon <paramref name="name"/>.</summary>
     public static ResPath PathOf(string name)
     {
-        return WGFontAwesome.TexturePath(name);
+        return new ResPath($"{Folder}{name}.svg.192dpi.png");
     }
 
     /// <summary>The icon of a chat channel.</summary>

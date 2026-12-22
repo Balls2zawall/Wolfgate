@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Client._WG.PixelShift;
 using Content.Shared._WG.Gags;
 using Content.Shared._WG.MeleeCombat;
 using Content.Shared.Camera;
@@ -129,11 +128,6 @@ public sealed partial class WGMeleeEffectsSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-
-        // Pixel shift only takes itself back off a sprite nothing else has moved, so the brace goes on before it.
-        UpdatesAfter.Add(typeof(WGPixelShiftRestoreSystem));
-        UpdatesBefore.Add(typeof(WGPixelShiftVisualsSystem));
-
         // From the server for others' effects, raised locally for the ones this client predicts.
         SubscribeAllEvent<WGMeleeEffectEvent>(OnEffect);
     }

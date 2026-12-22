@@ -86,7 +86,6 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
     public event Action? OnToggleBay;
     public event Action? OnReboot;
     public event Action<bool>? OnOverclock;
-    public event Action<bool>? OnMuteSoftware;
 
     /// <summary>Raised with the new tab index when the user switches tabs.</summary>
     public event Action<int>? OnTabChanged;
@@ -116,7 +115,6 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
     public BaseButton BayButton => OpenBayButton;
     public BaseButton RebootControl => RebootButton;
     public BaseButton OverclockControl => OverclockButton;
-    public BaseButton MuteSoftwareControl => MuteSoftwareButton;
 
     public WGChassisPanelWindow()
     {
@@ -196,7 +194,7 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
         ControlsHost.AddChild(controlsHeading);
         controlsHeading.SetPositionFirst();
 
-        foreach (var button in new[] { OpenBayButton, RebootButton, OverclockButton, MuteSoftwareButton })
+        foreach (var button in new[] { OpenBayButton, RebootButton, OverclockButton })
             StyleButton(button);
 
         OpenBayButton.OnPressed += _ => OnToggleBay?.Invoke();
@@ -206,7 +204,6 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
                 OnReboot?.Invoke();
         };
         OverclockButton.OnToggled += args => OnOverclock?.Invoke(args.Pressed);
-        MuteSoftwareButton.OnToggled += args => OnMuteSoftware?.Invoke(args.Pressed);
 
         Update(new WGChassisPanelState());
     }
@@ -248,9 +245,6 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
         OverclockButton.Pressed = state.Overclocked;
         OverclockButton.Text = Loc.GetString(state.Overclocked ? "wg-chassis-ui-overclock-on" : "wg-chassis-ui-overclock-off");
         OverclockButton.Label.FontColorOverride = state.Overclocked ? Alert : Amber;
-        MuteSoftwareButton.Pressed = state.MuteSoftware;
-        MuteSoftwareButton.Text = Loc.GetString(state.MuteSoftware ? "wg-chassis-ui-mute-software-on" : "wg-chassis-ui-mute-software-off");
-        MuteSoftwareButton.Label.FontColorOverride = state.MuteSoftware ? Alert : Amber;
     }
 
     protected override void FrameUpdate(FrameEventArgs args)

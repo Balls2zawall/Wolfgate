@@ -226,8 +226,7 @@ public sealed partial class ExplosionSystem
         float? fireStacks,
         float? temperature,
         float currentIntensity,
-        EntityUid? cause,
-        WGBlastReach wgReach = default) // WOLFGATE(Explosion): the tiles this blast hits for themselves
+        EntityUid? cause)
     {
         var size = grid.Comp.TileSize;
         var gridBox = new Box2(tile * size, (tile + 1) * size);
@@ -246,9 +245,6 @@ public sealed partial class ExplosionSystem
         // process those entities
         foreach (var (uid, xform) in list)
         {
-            if (WgHoldTouching(grid, tile, uid, xform)) // WOLFGATE(Explosion): off this tile, so it waits to see whether a wall here stands
-                continue;
-
             ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause);
         }
 
@@ -272,7 +268,6 @@ public sealed partial class ExplosionSystem
         // the purposes of destroying floors. Again, ideally the process of damaging an entity should somehow return
         // information about the entities that were spawned as a result, but without that information we just have to
         // re-check for new anchored entities. Compared to entity spawning & deleting, this should still be relatively minor.
-        var wgStanding = false; // WOLFGATE(Explosion)
         if (_anchored.Count > 0)
         {
             _anchored.Clear();
@@ -280,10 +275,8 @@ public sealed partial class ExplosionSystem
             foreach (var entity in _anchored)
             {
                 tileBlocked |= IsBlockingTurf(entity);
-                wgStanding |= WgOutlasted(entity, processed); // WOLFGATE(Explosion): not the girder a broken wall leaves
             }
         }
-        WgSettleTouching(grid, tile, wgStanding, wgReach, throwForce, damage, epicenter, id, fireStacks, cause); // WOLFGATE(Explosion): a standing wall covers what leans on it
 // ES START
         if (!tileBlocked)
         {
@@ -305,8 +298,6 @@ public sealed partial class ExplosionSystem
         // All things considered, until entity spawning & destruction is sped up, this isn't all that time consuming.
         // And throwing is disabled for nukes anyways.
         if (throwForce <= 0)
-            WgReleaseToOwnTile(processed); // WOLFGATE(Explosion)
-        if (throwForce <= 0)
             return !tileBlocked;
 
         list.Clear();
@@ -320,7 +311,6 @@ public sealed partial class ExplosionSystem
             ProcessEntity(uid, epicenter, null, throwForce, id, xform, null, cause);
         }
 
-        WgReleaseToOwnTile(processed); // WOLFGATE(Explosion): after the throw above, which would pick them up
         return !tileBlocked;
     }
 
@@ -643,8 +633,6 @@ sealed class Explosion
         ///     The actual grid that this corresponds to. If null, this implies space.
         /// </summary>
         public Entity<MapGridComponent>? MapGrid;
-
-        public ExplosionGridTileFlood? WgFlood; // WOLFGATE(Explosion): knows every tile the blast hits on this grid
     }
 
     private readonly List<ExplosionData> _explosionData = new();
@@ -807,7 +795,6 @@ sealed class Explosion
                 TileLists = grid.TileLists,
                 Lookup = (grid.Grid, entMan.GetComponent<BroadphaseComponent>(grid.Grid)),
                 MapGrid = grid.Grid,
-                WgFlood = grid, // WOLFGATE(Explosion)
             });
         }
 
@@ -937,8 +924,7 @@ sealed class Explosion
                     ExplosionType.FireStacks,
                     ExplosionType.Temperature,
                     _currentIntensity,
-                    Cause,
-                    new ExplosionSystem.WGBlastReach(_explosionData[_currentDataIndex - 1].WgFlood)); // WOLFGATE(Explosion): the index is already past the current grid
+                    Cause);
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor)
@@ -960,7 +946,6 @@ sealed class Explosion
                     Cause);
             }
 
-            _explosionData[_currentDataIndex - 1].WgFlood?.WgDone.Add(_currentEnumerator.Current); // WOLFGATE(Explosion): what steps on it later is hit elsewhere or not at all
             if (!MoveNext())
                 break;
         }

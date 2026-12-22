@@ -22,7 +22,6 @@ using Content.Shared.Localizations;
 using Content.Shared.Power;
 using Content.Server.Construction; // Frontier
 using Content.Shared.DeviceLinking.Events; // Frontier
-using Content.Shared._WG.Xenonids; // WOLFGATE(Xenonids)
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -174,11 +173,6 @@ public sealed partial class ThrusterSystem : EntitySystem
     {
         if (args.Handled || !args.Complex)
             return;
-
-        // WOLFGATE(Xenonids) START: a xeno has complex interaction for its hive, not for a ship's controls
-        if (HasComp<XenoComponent>(args.User))
-            return;
-        // WOLFGATE END
 
         component.Enabled ^= true;
 

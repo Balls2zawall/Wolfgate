@@ -11,6 +11,7 @@ using Content.Shared._WG.MappingMode;
 using Content.Shared._WG.MappingTools;
 using Robust.Server.Console;
 using Robust.Server.GameObjects;
+using Robust.Server.Placement;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Enums;
 using Robust.Shared.EntitySerialization.Systems;
@@ -18,7 +19,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
-using Robust.Shared.Placement;
+using Robust.Shared.Network.Messages;
 using Robust.Shared.Player;
 using static Content.IntegrationTests.Tests._WG.MappingMode.WGMappingModeTestUtil;
 
@@ -98,6 +99,7 @@ public sealed class WGMappingDenyTest
         var upload = entMan.System<WGMappingUploadSystem>();
         var mapSys = entMan.System<MapSystem>();
         var loader = entMan.System<MapLoaderSystem>();
+        var placement = server.ResolveDependency<IPlacementManager>();
         var console = server.ResolveDependency<IServerConsoleHost>();
         var res = server.ResolveDependency<IResourceManager>();
         var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
@@ -110,16 +112,20 @@ public sealed class WGMappingDenyTest
 
         NetCoordinates On(float x, float y) => entMan.GetNetCoordinates(new EntityCoordinates(grid, new Vector2(x, y)));
 
-        RequestPlaceEntitiesEvent Place(string prototype, float x, float y) => new()
+        MsgPlacement Place(string prototype, float x, float y) => new()
         {
-            Prototype = prototype,
-            Coordinates = new List<NetCoordinates> { On(x, y) },
+            PlaceType = PlacementManagerMessage.RequestPlacement,
+            EntityTemplateName = prototype,
+            NetCoordinates = On(x, y),
+            Align = "None",
+            MsgChannel = a.Channel,
         };
 
-        // Through the engine's own handler, as the client's request arrives.
-        void EngineErase(EntityUid target) => RaiseAs(entMan, a, new RequestEraseEntityEvent
+        void EngineErase(EntityUid target) => placement.HandleNetMessage(new MsgPlacement
         {
-            Entity = entMan.GetNetEntity(target),
+            PlaceType = PlacementManagerMessage.RequestEntRemove,
+            EntityUid = entMan.GetNetEntity(target),
+            MsgChannel = a.Channel,
         });
 
         MappingToolsDrawEvent AreaErase(Box2i area)
@@ -206,8 +212,8 @@ public sealed class WGMappingDenyTest
                 Assert.That(mapping.AllowPlacement(a, Place("WGMappingDenyTestMarker", 0.5f, 0.5f)), Is.True);
             });
 
-            RaiseAs(entMan, a, Place(Narsie, 0.5f, 0.5f));
-            RaiseAs(entMan, a, Place(NarsieSpawn, 1.5f, 0.5f));
+            placement.HandleNetMessage(Place(Narsie, 0.5f, 0.5f));
+            placement.HandleNetMessage(Place(NarsieSpawn, 1.5f, 0.5f));
             Assert.Multiple(() =>
             {
                 Assert.That(Count(Narsie), Is.Zero, "Nar'Sie isn't placed.");

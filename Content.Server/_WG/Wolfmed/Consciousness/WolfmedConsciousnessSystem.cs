@@ -7,7 +7,6 @@ using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared._WG.Wolfmed.Life;
 using Content.Shared._WG.Wolfmed.Reagents;
-using Content.Shared.Atmos.Components;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -30,7 +29,7 @@ namespace Content.Server._WG.Wolfmed.Consciousness;
 /// <para>
 /// M1a: every input is kept with the cause it stands for, so the state carries a <see cref="WolfmedCause"/>
 /// and the other inputs still holding the body as Blockers (plan §5.1). Pain no longer holds a body
-/// unconscious: a faint is timed. Only persistent causes such as severe trauma can hold a body indefinitely.
+/// unconscious: crossing the faint line starts a pain faint of fixed length instead (plan §3.1).
 /// </para>
 /// <para>
 /// Dead is not this system's to give. It stays on the paths that never went through the damage thresholds (a
@@ -193,24 +192,22 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
 
         if (_mobState.IsDead(body))
         {
-            ApplyDeath(body);
+            Apply(body, WolfmedConsciousness.Unconscious, 1f, false, WolfmedCause.None, WolfmedCauseSource.None,
+                WolfmedCauseFlags.None);
             return;
         }
 
         var mechanical = _shutdown.IsMechanical(body);
-        var woundSeverity = MeasureTrauma(body, mechanical);
         _inputs.Clear();
 
         var summedPain = _painOut > 0f ? GetUncappedPain(body) : 0f;
         var (painDown, faintLevel) = GetPainLevels(body, summedPain);
         AddInput(WolfmedCause.Pain, painDown, 0f);
 
-        if (UpdatePainFaint(body, mechanical, summedPain, woundSeverity))
+        if (UpdatePainFaint(body, mechanical, summedPain))
             AddInput(WolfmedCause.PainFaint, 0f, 1f);
 
-        if (body.Comp.TraumaLocked)
-            AddInput(mechanical ? WolfmedCause.StructuralFailure : WolfmedCause.Trauma, 0f, 1f);
-
+        // M3: a heavy blow to the head, on the same fixed-length rules as the pain faint (plan §3.6).
         if (UpdateHeadBlow(body, mechanical))
             AddInput(WolfmedCause.HeadBlow, 0f, 1f);
 
@@ -271,25 +268,14 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
 
         var (cause, blockers) = PickCause(body, target, leaving);
 
-        var load = MathF.Max(body.Comp.Trauma, MathF.Max(downLevel, outLevel));
-        var source = GetSource(body, cause);
-        var dying = _traumaLife.InArrest(body) || cause == WolfmedCause.CoreHeat ||
-                    cause == WolfmedCause.Shutdown && source is WolfmedCauseSource.Pump or WolfmedCauseSource.Fluid;
-        var reading = WolfmedReading.Measure(target, cause, blockers, load, mechanical, dying,
-            body.Comp.ManualRebootUntil > _timing.CurTime, source);
-
-        UpdateRecovery(body, target, mechanical);
-        var watching = body.Comp.Trauma > 0f || body.Comp.RecoveryUntil > _timing.CurTime ||
-                       body.Comp.ManualRebootUntil > _timing.CurTime || downLevel > 0f || outLevel > 0f ||
-                       faintLevel > 0f || target != WolfmedConsciousness.Up ||
+        var watching = downLevel > 0f || outLevel > 0f || faintLevel > 0f || target != WolfmedConsciousness.Up ||
                        _relief.GetTier(body.Owner) != WolfmedPainReliefTier.None;
 
         // Not a double count: the PainFaint input puts 1 in outLevel only while a faint runs, and then the body is
         // Unconscious. faintLevel is summed pain against the faint line, the only thing that deepens a Downed
         // body's view as its pain climbs towards a faint.
         var depth = Depth(target, downLevel, MathF.Max(outLevel, faintLevel), body.Comp);
-        Apply(body, target, depth, watching, reading, blockers);
-        AnnounceWake(body, mechanical);
+        Apply(body, target, depth, watching, cause, GetSource(body, cause), blockers);
     }
 
     private void AddInput(WolfmedCause cause, float down, float outOf)
@@ -416,29 +402,22 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         };
     }
 
-    private void ApplyDeath(Entity<WolfmedConsciousnessComponent> body) =>
-        Apply(body, WolfmedConsciousness.Unconscious, 1f, false,
-            new WolfmedReading(WolfmedCondition.Dead, 0), WolfmedCauseFlags.None);
-
     private void Apply(Entity<WolfmedConsciousnessComponent> body, WolfmedConsciousness state, float depth,
-        bool watching, WolfmedReading reading, WolfmedCauseFlags blockers)
+        bool watching, WolfmedCause cause, WolfmedCauseSource source, WolfmedCauseFlags blockers)
     {
-        var cause = reading.Cause;
         var was = body.Comp.State;
         var oldCause = body.Comp.Cause;
         var oldBlockers = body.Comp.Blockers;
         body.Comp.WasUp |= state == WolfmedConsciousness.Up;
         body.Comp.Watching = watching;
 
-        var changed = was != state || oldCause != cause || oldBlockers != blockers;
-        // A reserve-only update still respects the dying view's depth tolerance.
-        var updateDepth = changed || body.Comp.CauseSource != reading.Source || MathF.Abs(body.Comp.Depth - depth) >= 0.005f;
-        if (updateDepth || body.Comp.Reading != reading)
+        if (body.Comp.State != state || MathF.Abs(body.Comp.Depth - depth) >= 0.005f ||
+            body.Comp.Cause != cause || body.Comp.CauseSource != source || body.Comp.Blockers != blockers)
         {
             body.Comp.State = state;
-            if (updateDepth)
-                body.Comp.Depth = depth;
-            body.Comp.Reading = reading;
+            body.Comp.Depth = depth;
+            body.Comp.Cause = cause;
+            body.Comp.CauseSource = source;
             body.Comp.Blockers = blockers;
             Dirty(body);
         }
@@ -476,7 +455,7 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
                 _mobState.ChangeMobState(body, mobState);
         }
 
-        if (changed)
+        if (was != state || oldCause != cause || oldBlockers != blockers)
         {
             var ev = new WolfmedConsciousnessChangedEvent(was, state, oldCause, cause, oldBlockers, blockers);
             RaiseLocalEvent(body, ref ev);
@@ -490,7 +469,8 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
     }
 
     /// <summary>
-    /// Downed uses weighted part pain before the body cap. Fainting always reads the plain sum.
+    /// Downed reads the effective pain the vignette reads: the body's value, which is min(soft cap, Σ parts)
+    /// since P13, less relief. The second value is summed pain against the faint line, for the dying view.
     /// </summary>
     private (float Down, float Faint) GetPainLevels(Entity<WolfmedConsciousnessComponent> body, float summed)
     {
@@ -502,7 +482,7 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
 
         if (!_relief.LiftsDowned(body.Owner) && _painDown > 0f)
         {
-            var effective = EffectivePain(body.Owner, pain, true);
+            var effective = ReadPain(body.Owner, (body.Owner, pain)).Float() - _relief.GetRelief(body.Owner);
             down = MathF.Max(0f, effective) / (cap * _painDown);
         }
 
@@ -510,23 +490,11 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         return (down, faint);
     }
 
-    /// <summary>Restore overflow before applying relief, retaining the Numb trait's hidden HUD.</summary>
-    public float EffectivePain(EntityUid body, PainComponent pain, bool throughNumbness)
-    {
-        var effective = throughNumbness ? ReadPain(body, (body, pain)) : _pain.GetPain((body, pain));
-        if (effective <= FixedPoint2.Zero)
-            return 0f;
-
-        var cap = pain.SoftPainCap.Float();
-        var value = effective.Float();
-        if (pain.Value >= pain.SoftPainCap && _bodyPain.TryGetDerivedPain(body, out var raw))
-            value += MathF.Max(0f, raw.Float() - cap);
-        return Math.Clamp(value - _relief.GetRelief(body), 0f, cap);
-    }
-
     /// <summary>Runs the pain faint and returns whether one is running now.</summary>
-    private bool UpdatePainFaint(Entity<WolfmedConsciousnessComponent> body, bool mechanical, float summed,
-        float woundSeverity)
+    // A faint lasts a fixed time that nothing extends. It re-arms only when summed pain falls under the leave line or
+    // rises by wolfmed.pain_faint_rise over the pain at waking, never inside the cooldown after waking. A strong or
+    // emergency painkiller ends it and blocks the next. A mechanical body reboots instead, on the same rules but shorter.
+    private bool UpdatePainFaint(Entity<WolfmedConsciousnessComponent> body, bool mechanical, float summed)
     {
         var comp = body.Comp;
         if (_painOut <= 0f || !TryComp(body, out PainComponent? pain) ||
@@ -539,34 +507,17 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
 
         var now = _timing.CurTime;
         var line = pain.SoftPainCap.Float() * _painOut;
-        var blocked = _relief.LiftsUnconscious(body.Owner) ||
-                      _relief.EndsFaint(body.Owner) && summed - _relief.GetStrongRelief(body.Owner) < line;
-        var enough = MathF.Max(1f, _faintRise);
-        var rise = summed >= comp.PainFaintBaseline + enough;
-        // Burns can raise both pain and fluid loss without a new physical injury, and the pain outlasts the fire.
-        var burning = TryComp(body, out FlammableComponent? fire) && fire.OnFire;
-        comp.PainFaintFireLevel = burning ? summed : MathF.Min(comp.PainFaintFireLevel, summed);
-        var freshInjury = rise && (woundSeverity > comp.FaintTraumaBaseline ||
-                                   !burning && summed >= comp.PainFaintFireLevel + enough);
+        var blocked = _relief.EndsFaint(body.Owner);
 
         if (comp.PainFaintUntil is { } until)
         {
-            // Extend once at the injury, so observers see the corrected wake time immediately.
-            if (!blocked && freshInjury && !comp.FaintExtended && comp.PainFaintStart < now)
-            {
-                comp.PainFaintUntil = until + TimeSpan.FromSeconds(5);
-                comp.FaintExtended = true;
-                comp.WakeAnnounced = false;
-                return true;
-            }
-
             if (now < until && !blocked)
                 return true;
 
+            // Waking. The baseline is the pain now, so what was added during the faint never counts.
             comp.PainFaintUntil = null;
             comp.PainFaintStart = null;
             comp.PainFaintBaseline = summed;
-            comp.FaintTraumaBaseline = woundSeverity;
             comp.PainFaintCooldownUntil = now + TimeSpan.FromSeconds(MathF.Max(0f, _faintCooldown));
             comp.PainFaintArmed = false;
             return false;
@@ -575,18 +526,14 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         if (summed < line * (1f - _hysteresis))
             comp.PainFaintArmed = true;
 
-        if (blocked || summed < line || now < comp.PainFaintCooldownUntil && !freshInjury)
+        if (blocked || now < comp.PainFaintCooldownUntil || summed < line)
             return false;
 
-        if (!comp.PainFaintArmed && !rise)
+        if (!comp.PainFaintArmed && summed < comp.PainFaintBaseline + _faintRise)
             return false;
 
         comp.PainFaintStart = now;
-        comp.FaintTraumaBaseline = woundSeverity;
-        comp.PainFaintBaseline = summed;
-        var duration = mechanical ? StartReboot(comp) : _faintSeconds;
-        comp.FaintExtended = false;
-        comp.PainFaintUntil = now + TimeSpan.FromSeconds(MathF.Max(0f, duration));
+        comp.PainFaintUntil = now + TimeSpan.FromSeconds(MathF.Max(0f, mechanical ? _rebootSeconds : _faintSeconds));
         comp.PainFaintArmed = false;
         return true;
     }
@@ -663,7 +610,8 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
     public (TimeSpan Start, TimeSpan End)? GetWakeWindow(EntityUid body)
     {
         if (!TryComp(body, out WolfmedConsciousnessComponent? comp) || _mobState.IsDead(body) ||
-            comp.State != WolfmedConsciousness.Unconscious || !WolfmedCauses.IsUnblockedFaint(comp.Cause, comp.Blockers))
+            comp.State != WolfmedConsciousness.Unconscious || !WolfmedCauses.IsFaint(comp.Cause) ||
+            (comp.Blockers & ~(WolfmedCauseFlags.PainFaint | WolfmedCauseFlags.HeadBlow)) != WolfmedCauseFlags.None)
             return null;
 
         var now = _timing.CurTime;
@@ -772,7 +720,6 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         if (args.NewMobState == MobState.Dead)
         {
             // M1a: the dead are past Succumb and Last Words (plan §5.4).
-            ClearRecovery(uid, comp);
             _dyingActions.Revoke(uid);
             comp.PainFaintUntil = null;
             comp.PainFaintStart = null;
@@ -781,7 +728,8 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
 
             // Death is someone else's (a destroyed brain, a gib, an admin). Apply drops the Downed restrictions
             // and Call for help and raises the change like any other; the alert system says nothing for the dead.
-            ApplyDeath((uid, comp));
+            Apply((uid, comp), WolfmedConsciousness.Unconscious, 1f, false,
+                WolfmedCause.None, WolfmedCauseSource.None, WolfmedCauseFlags.None);
         }
 
         // M1a: the Dead alert, and the way back out of it, are the condition alert system's.
@@ -801,11 +749,6 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
 
     private void OnRejuvenate(EntityUid uid, WolfmedConsciousnessComponent comp, RejuvenateEvent args)
     {
-        ClearRecovery(uid, comp);
-        comp.Reading = new WolfmedReading(WolfmedCondition.Functional, 100);
-        comp.Trauma = 0f;
-        comp.TraumaLocked = false;
-        comp.Overloads = 0;
         comp.Pressures.Clear();
         comp.BloodFraction = 1f;
         comp.Oxygenation = 1f;
@@ -816,14 +759,14 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         comp.DownLevel = 0f;
         comp.OutLevel = 0f;
         comp.State = WolfmedConsciousness.Up;
+        comp.Cause = WolfmedCause.None;
+        comp.CauseSource = WolfmedCauseSource.None;
         comp.Blockers = WolfmedCauseFlags.None;
         comp.HypoxiaSource = WolfmedCauseSource.None;
         comp.PainFaintUntil = null;
         comp.PainFaintStart = null;
         comp.PainFaintArmed = true;
         comp.PainFaintBaseline = 0f;
-        comp.FaintTraumaBaseline = 0f;
-        comp.PainFaintFireLevel = 0f;
         comp.PainFaintCooldownUntil = TimeSpan.Zero;
         comp.HeadBlowUntil = null; // M3
         comp.HeadBlowStart = null;

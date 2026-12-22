@@ -1,6 +1,5 @@
 using Content.Shared._WG.ChatFont;
 using Content.Client._WG.ChatFont;
-using Content.Shared._WG.ChatFormatting;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Lobby.UI;
@@ -54,10 +53,7 @@ public sealed partial class HumanoidProfileEditor
 
     private void UpdateChatFontPreview(WGChatFontPrototype font)
     {
-        // In the character's voice colours too, if they have any.
-        var sample = WGChatEmphasis.Safe(WGChatStyle.Underlay(
-            new WGStyledText(Loc.GetString("wg-chat-font-preview")),
-            WGVoiceColor.Read(Profile?.VoiceColor)));
+        var sample = FormattedMessage.EscapeText(Loc.GetString("wg-chat-font-preview"));
         // The default tag set leaves out font, so the sample would draw in the label's own.
         // Sized as speech is: the speech verb's 12, scaled for the font.
         var size = Math.Max(1, (int) MathF.Round(12 * font.SizeScale));

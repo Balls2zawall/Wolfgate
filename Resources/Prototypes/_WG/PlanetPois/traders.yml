@@ -166,7 +166,7 @@
     prototypes: [ WGPoiInnkeeperGear ]
   - type: HTN
     rootTask:
-      task: WGTraderCompound
+      task: WGTraderDevourCompound
     blackboard:
       NavInteract: !type:Bool
         true

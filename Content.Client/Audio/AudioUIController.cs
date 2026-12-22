@@ -55,11 +55,8 @@ public sealed partial class AudioUIController : UIController
         if (!string.IsNullOrEmpty(value))
         {
             var resource = GetSoundOrFallback(value, CCVars.UIClickSound.DefaultValue);
-            // WOLFGATE(Audio) START: no sound when neither file loads
-            // var source =
-            //     _audioManager.CreateAudioSource(resource);
-            var source = resource == null ? null : _audioManager.CreateAudioSource(resource);
-            // WOLFGATE END
+            var source =
+                _audioManager.CreateAudioSource(resource);
 
             if (source != null)
             {
@@ -81,11 +78,8 @@ public sealed partial class AudioUIController : UIController
         if (!string.IsNullOrEmpty(value))
         {
             var hoverResource = GetSoundOrFallback(value, CCVars.UIHoverSound.DefaultValue);
-            // WOLFGATE(Audio) START: no sound when neither file loads
-            // var hoverSource =
-            //     _audioManager.CreateAudioSource(hoverResource);
-            var hoverSource = hoverResource == null ? null : _audioManager.CreateAudioSource(hoverResource);
-            // WOLFGATE END
+            var hoverSource =
+                _audioManager.CreateAudioSource(hoverResource);
 
             if (hoverSource != null)
             {
@@ -102,21 +96,11 @@ public sealed partial class AudioUIController : UIController
         }
     }
 
-    // WOLFGATE(Audio) START: with no audio device a sound can fail to load, and the throw took the client down
-    // private AudioResource GetSoundOrFallback(string path, string fallback)
-    // {
-    //     if (!_cache.TryGetResource(path, out AudioResource? resource))
-    //         return _cache.GetResource<AudioResource>(fallback);
-    //
-    //     return resource;
-    // }
-    private AudioResource? GetSoundOrFallback(string path, string fallback)
+    private AudioResource GetSoundOrFallback(string path, string fallback)
     {
-        if (_cache.TryGetResource(path, out AudioResource? resource)
-            || _cache.TryGetResource(fallback, out resource))
-            return resource;
+        if (!_cache.TryGetResource(path, out AudioResource? resource))
+            return _cache.GetResource<AudioResource>(fallback);
 
-        return null;
+        return resource;
     }
-    // WOLFGATE END
 }

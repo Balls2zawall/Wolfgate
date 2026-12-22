@@ -1,6 +1,5 @@
 using Content.Client._NF.LateJoin;
 using Content.Client._WG.RoundSetup; // WOLFGATE(RoundSetup)
-using Content.Shared._WG.TitleScreen; // WOLFGATE(TitleScreen)
 using Content.Client.Audio;
 using Content.Client.Eui;
 using Content.Client.GameTicking.Managers;
@@ -66,9 +65,9 @@ namespace Content.Client.Lobby
             var serverName = _baseClient.GameInfo?.ServerName ?? string.Empty;
 
             // WOLFGATE(Stylesheets) START: rich label so long names wrap in the menu column; unformatted so brackets in names survive
-            Lobby.SetTitle(WGServerName.Clean(string.IsNullOrEmpty(lobbyNameCvar) // WOLFGATE(TitleScreen): hub tags left off; the title may draw as the pixel wordmark
+            Lobby.ServerName.SetMessage(FormattedMessage.FromUnformatted(string.IsNullOrEmpty(lobbyNameCvar)
                 ? serverName // WOLFGATE(RoundSetup): the preparation header supplies its own lobby context
-                : lobbyNameCvar)); // WOLFGATE(TitleScreen): closes the tag cleanup
+                : lobbyNameCvar));
             // WOLFGATE END
 
             var width = _cfg.GetCVar(CCVars.ServerLobbyRightPanelWidth);

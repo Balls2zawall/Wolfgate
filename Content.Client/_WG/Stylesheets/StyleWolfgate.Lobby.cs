@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using Content.Client.Resources;
 using Content.Client.Stylesheets;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -26,8 +25,6 @@ public sealed partial class StyleWolfgate
     public const string StyleClassLobbyBarText = "LobbyBarText";
     public const string StyleClassLobbyScanlines = "LobbyScanlines";
     public const string StyleClassLobbyTitleRule = "LobbyTitleRule";
-    public const string StyleClassLobbyTitleWordmark = "LobbyTitleWordmark";
-    public const string StyleClassLobbyHousing = "LobbyHousing";
 
     /// <summary>Rules for the game-menu lobby: title block, menu entries, link row, hero frame, chat dock and info strip.</summary>
     private StyleRule[] LobbyRules()
@@ -36,12 +33,7 @@ public sealed partial class StyleWolfgate
 
         // Full-window scanlines and the title rule: drawn by the retro skin, clear textures in the futurist one
         var scanlines = new StyleBoxTexture { Texture = Tex("scanlines.png"), Mode = StyleBoxTexture.StretchMode.Tile };
-        // A skin without a neon rule gets no box at all, so the rule draws neither its tube nor its effects (TitleScreen).
-        StyleBox titleRule = _skin.NeonTitleRule ? new StyleBoxTexture { Texture = Tex("title_rule.png") } : new StyleBoxEmpty();
-        // The pixel wordmark's bloom belongs with the neon rule; a skin without one keeps the text title.
-        StyleBox titleWordmark = _skin.NeonTitleRule
-            ? new StyleBoxTexture { Texture = _resCache.GetTexture("/Textures/_WG/TitleScreen/wordmark_bloom.png") }
-            : new StyleBoxEmpty();
+        var titleRule = new StyleBoxTexture { Texture = Tex("title_rule.png") };
 
         var navBox = new StyleBoxTexture { Texture = Tex("nav_button.png") };
         navBox.SetPatchMargin(StyleBox.Margin.All, 2);
@@ -54,15 +46,8 @@ public sealed partial class StyleWolfgate
         linkBox.SetContentMarginOverride(StyleBox.Margin.Horizontal, 6);
         linkBox.SetContentMarginOverride(StyleBox.Margin.Vertical, 2);
 
-        // The chat dock and the menu housing share one opacity, so the two panels read as a pair.
-        const float panelAlpha = 0.72f;
         var chatPanel = Box("window_panel.png", 9);
-        chatPanel.Modulate = Color.White.WithAlpha(panelAlpha);
-        // The menu's housing round the title and menu entries (TitleScreen).
-        var housing = Box("window_panel.png", 9);
-        housing.Modulate = Color.White.WithAlpha(panelAlpha);
-        housing.SetContentMarginOverride(StyleBox.Margin.Horizontal, 16);
-        housing.SetContentMarginOverride(StyleBox.Margin.Vertical, 14);
+        chatPanel.Modulate = Color.White.WithAlpha(0.72f);
         var heroPanel = Box("window_panel.png", 9);
         heroPanel.Modulate = Color.White.WithAlpha(0.65f);
         var bar = new StyleBoxFlat
@@ -88,8 +73,6 @@ public sealed partial class StyleWolfgate
                 .Prop(PanelContainer.StylePropertyPanel, scanlines),
             Element<PanelContainer>().Class(StyleClassLobbyTitleRule)
                 .Prop(PanelContainer.StylePropertyPanel, titleRule),
-            Element<PanelContainer>().Class(StyleClassLobbyTitleWordmark)
-                .Prop(PanelContainer.StylePropertyPanel, titleWordmark),
             Element<Label>().Class(StyleClassLobbyTitle)
                 .Prop(Label.StylePropertyFont, Display(32))
                 .Prop(Label.StylePropertyFontColor, Accent),
@@ -125,8 +108,6 @@ public sealed partial class StyleWolfgate
 
             Element<PanelContainer>().Class(StyleClassLobbyChatPanel)
                 .Prop(PanelContainer.StylePropertyPanel, chatPanel),
-            Element<PanelContainer>().Class(StyleClassLobbyHousing)
-                .Prop(PanelContainer.StylePropertyPanel, housing),
             Element<PanelContainer>().Class(StyleClassLobbyHero)
                 .Prop(PanelContainer.StylePropertyPanel, heroPanel),
             Element<Label>().Class(StyleClassLobbyHeroName)

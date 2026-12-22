@@ -5,7 +5,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
-using Robust.Shared.Placement;
+using Robust.Shared.Network.Messages;
 using Robust.Shared.Player;
 
 namespace Content.Server._WG.MappingMode;
@@ -83,46 +83,41 @@ public sealed partial class WGMappingModeSystem
     }
 
     /// <summary>
-    /// Where an engine tile placement off every grid goes: onto the nearest grid, or onto the middle of a whole world
-    /// tile so the engine's new grid starts on whole tiles. Once a request starts a new grid on a map, its other tiles
-    /// there join it; <paramref name="newGridMaps"/> holds those maps for the request.
+    /// Sends an engine tile placement off every grid onto the nearest grid, or onto the middle of a whole world tile
+    /// so the engine's new grid starts on whole tiles.
     /// </summary>
-    private EntityCoordinates RouteOffGridTile(ICommonSession player, EntityUid map, MapCoordinates mapCoords, HashSet<EntityUid> newGridMaps)
+    private void RouteOffGridTile(ICommonSession player, EntityUid map, MapCoordinates mapCoords, MsgPlacement msg)
     {
         var cell = new Vector2(MathF.Floor(mapCoords.X) + 0.5f, MathF.Floor(mapCoords.Y) + 0.5f);
-        if (!newGridMaps.Contains(map) && NewGridTarget(player, map, cell) is { } grid)
+        if (NewGridTarget(player, map, cell) is { } grid)
         {
             var local = Vector2.Transform(cell, _transform.GetInvWorldMatrix(grid));
-            return new EntityCoordinates(grid, local);
+            msg.NetCoordinates = GetNetCoordinates(new EntityCoordinates(grid, local));
+            return;
         }
 
-        newGridMaps.Add(map);
-        return new EntityCoordinates(map, cell);
+        msg.NetCoordinates = GetNetCoordinates(new EntityCoordinates(map, cell));
     }
 
     /// <summary>
-    /// Sends an admin's tiles off every grid on a session map onto the nearest grid, as mappers' placements are;
-    /// admins skip the placement gate, so without this they start a grid of their own.
+    /// Sends an admin's tile placement off every grid on a session map onto the nearest grid, as mappers' placements
+    /// are; admins skip the placement gate, so without this each tile off a grid starts a grid of its own.
     /// </summary>
-    public void RouteAdminPlacement(ICommonSession player, RequestPlaceTilesEvent ev)
+    public void RouteAdminPlacement(ICommonSession player, MsgPlacement msg)
     {
-        if (!Enabled || ev.TileType == 0)
+        if (!Enabled || msg.PlaceType != PlacementManagerMessage.RequestPlacement || !msg.IsTile || msg.TileType == 0)
             return;
 
-        var newGridMaps = new HashSet<EntityUid>();
-        for (var i = 0; i < ev.Coordinates.Count; i++)
+        var coords = GetCoordinates(msg.NetCoordinates);
+        if (!coords.IsValid(EntityManager) || HasComp<MapGridComponent>(coords.EntityId) ||
+            _transform.GetMap(coords) is not { } map || !TryGetSessionOfMap(map, out _))
         {
-            var coords = GetCoordinates(ev.Coordinates[i]);
-            if (!coords.IsValid(EntityManager) || HasComp<MapGridComponent>(coords.EntityId) ||
-                _transform.GetMap(coords) is not { } map || !TryGetSessionOfMap(map, out _))
-            {
-                continue;
-            }
-
-            var mapCoords = _transform.ToMapCoordinates(coords);
-            if (!_map.TryFindGridAt(mapCoords, out _, out _))
-                ev.Coordinates[i] = GetNetCoordinates(RouteOffGridTile(player, map, mapCoords, newGridMaps));
+            return;
         }
+
+        var mapCoords = _transform.ToMapCoordinates(coords);
+        if (!_map.TryFindGridAt(mapCoords, out _, out _))
+            RouteOffGridTile(player, map, mapCoords, msg);
     }
 
     private void OnNewGridTarget(WGMappingNewGridTargetEvent ev)

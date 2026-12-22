@@ -1,8 +1,6 @@
-using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN.Preconditions;
 using Content.Shared.Damage;
-using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 
 namespace Content.Server._WG.Fauna;
@@ -10,7 +8,6 @@ namespace Content.Server._WG.Fauna;
 /// <summary>
 /// Met while the mob has less than <see cref="Fraction"/> of its health left.
 /// </summary>
-[NumobRequires(typeof(DamageableComponent), typeof(MobThresholdsComponent))]
 public sealed partial class FaunaHealthBelowPrecondition : HTNPrecondition
 {
     [Dependency] private IEntityManager _entManager = default!;

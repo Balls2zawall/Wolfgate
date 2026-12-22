@@ -15,7 +15,6 @@ using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Consciousness;
-using Content.Shared._WG.Wolfmed.Reagents;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Body.Part;
@@ -203,7 +202,7 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
     /// growing, nothing is destroyed, the faints are short, the patient breathes, blood falls with no puddle and
     /// the heart stops on blood inside the window the measured burns predict. Treated at 60 s (extinguished,
     /// dressed, 60 u): fluid loss falls to a quarter, a graft stops it, the patient is stable at 10 min, and an
-    /// opiate reduces pain without erasing the severe residual burns.
+    /// opiate stands them up.
     /// </summary>
     [Test]
     public async Task BurnScenarioTest()
@@ -378,17 +377,25 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
             SEntMan.System<BloodstreamSystem>().TryAddToChemicals(b, new Solution("WGWolfmedOpiate", FixedPoint2.New(5)));
         });
 
-        await RunSeconds(5);
-        await Server.WaitAssertion(() =>
+        var stood = false;
+        for (var i = 0; i < 30 && !stood; i++)
         {
-            var relief = SEntMan.System<WolfmedPainReliefSystem>().GetStrongRelief(b);
-            Assert.That(relief, Is.EqualTo(55f).Within(0.01f), "the opiate did not take effect");
-            Assert.That(SEntMan.System<WolfmedBodyPainSystem>().TryGetDerivedPain(b, out var raw), Is.True);
-            var cap = SEntMan.GetComponent<PainComponent>(b).SoftPainCap.Float();
-            Assert.That(raw.Float() - relief, Is.GreaterThan(cap * 0.95f), "the burns should exceed the dose");
-            Assert.That(s.State(b), Is.EqualTo(WolfmedConsciousness.Downed));
-            Assert.That(s.Vitals(b).Cause, Is.EqualTo(WolfmedCause.Pain));
+            await RunSeconds(1);
+            await Server.WaitPost(() => stood = s.State(b) == WolfmedConsciousness.Up);
+        }
+
+        var why = "";
+        await Server.WaitPost(() =>
+        {
+            var vitals = s.Vitals(b);
+            var chem = SEntMan.System<Content.Shared.Chemistry.EntitySystems.SharedSolutionContainerSystem>();
+            var stream = SEntMan.GetComponent<BloodstreamComponent>(b);
+            var opiate = chem.TryGetSolution(b, stream.ChemicalSolutionName, out _, out var sol)
+                ? sol.GetTotalPrototypeQuantity("WGWolfmedOpiate").Float() : -1f;
+            why = $" state {vitals.State}, cause {vitals.Cause}/{vitals.CauseSource}, opiate left {opiate:0.0} u, " +
+                  $"vomits {SEntMan.GetComponentOrNull<Content.Server._WG.Wolfmed.Life.WolfmedConditionEmoteComponent>(b)?.VomitCount ?? 0}";
         });
+        Assert.That(stood, Is.True, "an opiate did not stand the treated burn patient up." + why);
     }
 
     /// <summary>

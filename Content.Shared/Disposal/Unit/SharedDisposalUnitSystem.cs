@@ -820,11 +820,6 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
 
         foreach (var entity in args.DumpQueue)
         {
-            // WOLFGATE(Asf) START: a dumped bag keeps what the unit doesn't take
-            if (_whitelistSystem.IsBlacklistPass(ent.Comp.Blacklist, entity) || _whitelistSystem.IsWhitelistFail(ent.Comp.Whitelist, entity))
-                continue;
-            // WOLFGATE END
-
             DoInsertDisposalUnit(ent, entity, args.User);
         }
     }

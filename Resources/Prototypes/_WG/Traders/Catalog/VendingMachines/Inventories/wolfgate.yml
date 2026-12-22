@@ -36,9 +36,9 @@
     WGWolfmedSkinGraft: 4
     WGWolfmedAnalgesicPill: 10
     WGWolfmedOpiateChemistryBottle: 3
-    WGWolfmedStimPen: 1
+    WGWolfmedStimPen: 4
     WGWolfmedAnalgesicPen: 10
-    WGWolfmedOpiatePen: 3
+    WGWolfmedOpiatePen: 6
     WGWolfmedNaloxonePen: 4 # M2 (OD14): reverses an overdose.
     WGWolfmedHydraulicFluidPack: 4 # Playtest 3 IPC 2: refills a chassis.
     WGSpaceacillinChemistryBottle: 3

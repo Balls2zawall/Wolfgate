@@ -7,7 +7,7 @@ namespace Content.Client.Placement.Modes
 {
     public sealed class WallmountLight : PlacementMode
     {
-        public WallmountLight(PlacementSystem pMan) : base(pMan) // WOLFGATE(EngineCompat): engine v299 replaced PlacementManager with PlacementSystem
+        public WallmountLight(PlacementManager pMan) : base(pMan)
         {
         }
 

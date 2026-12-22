@@ -98,9 +98,6 @@ public sealed partial class WGCrewLifeTest
             entMan.System<Content.Shared.Damage.Systems.SharedGodmodeSystem>().EnableGodmode(janitor);
             if (entMan.TryGetComponent<HTNComponent>(mouse, out var mouseBrain))
                 entMan.System<NPCSystem>().SleepNPC(mouse, mouseBrain);
-            // Only an awake janitor takes up a hunt; nobody is connected, so the pause is lifted for him.
-            scene.Pair.Server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.NPCPauseWhenNoPlayersInRange, false);
-            entMan.System<NPCSystem>().WakeNPC(janitor, entMan.GetComponent<HTNComponent>(janitor));
             var hunter = entMan.GetComponent<WGCrewPestHunterComponent>(janitor);
             hunter.Chance = 1f;
             hunter.NextLook = System.TimeSpan.Zero;
@@ -116,13 +113,10 @@ public sealed partial class WGCrewLifeTest
             var why = $"hunt ends {hunter.Until} at {now}, mouse alive {mobs.IsAlive(mouse)}, "
                       + $"janitor alive {mobs.IsAlive(janitor)}, mouse grid {entMan.GetComponent<TransformComponent>(mouse).GridUid}, "
                       + $"janitor grid {entMan.GetComponent<TransformComponent>(janitor).GridUid}";
-            // Numob's combat runs the mouse down on an attack command, and its errand claim keeps other hunters off it.
-            Assert.That(entMan.System<Content.Server._WG.Numob.MobCommandSystem>().AttackTarget(janitor), Is.EqualTo(mouse), why);
-            Assert.That(entMan.System<Content.Server._WG.Numob.MobErrandSystem>().Claimant(mouse), Is.EqualTo(janitor), why);
+            Assert.That(entMan.System<WGCrewPestSystem>().TryGetPest(janitor, out var pest, out _), Is.True, why);
+            Assert.That(pest, Is.EqualTo(mouse));
         });
 
-        await scene.Pair.Server.WaitPost(() => scene.Pair.Server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.NPCPauseWhenNoPlayersInRange,
-            Content.Shared.CCVar.CCVars.NPCPauseWhenNoPlayersInRange.DefaultValue));
         await scene.Pair.CleanReturnAsync();
     }
 
@@ -182,7 +176,7 @@ public sealed partial class WGCrewLifeTest
 
         for (var i = 0; i < 60 && medicComp.Last != WGCrewMedicAction.BrutePen; i++)
         {
-            await server.WaitPost(() => WGCrewTree.Step(entMan, medic, "WGCrewMedicCompound"));
+            await server.WaitPost(() => medics.Perform(medic));
             await scene.Pair.RunTicksSync(30);
         }
 
@@ -234,7 +228,7 @@ public sealed partial class WGCrewLifeTest
             Assert.That(buckle.TryUnbuckle(patient, patient, popup: false), Is.True, "Precondition: the patient gets up.");
             entMan.System<SharedTransformSystem>().SetCoordinates(patient, scene.Origin.Offset(new System.Numerics.Vector2(-2, -2)));
             Assert.That(medics.NeedsTakingIn(medic, patient), Is.False, "Someone on their feet isn't hauled back to bed.");
-            WGCrewTree.Step(entMan, medic, "WGCrewMedicCompound");
+            medics.Perform(medic);
             Assert.That(medic.Comp.Patient, Is.Null, "He lets them go.");
         });
 

@@ -39,7 +39,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
     /// <summary>
     /// Generate snapshot of grid repair data and store on grid.
     /// </summary>
-    public void GenerateRepairData(EntityUid gridUid, bool wgSend = true) // WOLFGATE(Drydock): a price quote takes a snapshot it doesn't keep
+    public void GenerateRepairData(EntityUid gridUid)
     {
         if (!TryComp<MapGridComponent>(gridUid, out var grid))
             return;
@@ -116,8 +116,7 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             };
         }
 
-        if (wgSend) // WOLFGATE(Drydock)
-            Dirty(gridUid, repairData);
+        Dirty(gridUid, repairData);
     }
 
     public bool TryRepairTileTile(Entity<ShipRepairDataComponent> grid, Vector2i indices)

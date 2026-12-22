@@ -1,7 +1,6 @@
 using System.Numerics;
 using Content.Server.Atmos.Components;
 using Content.Server.Decals;
-using Content.Shared._WG.BodyRig;
 using Content.Shared.Decals;
 using Content.Shared.Gravity;
 using Content.Shared.Humanoid;
@@ -22,7 +21,6 @@ namespace Content.Server._WG.BloodTrail;
 /// </summary>
 public sealed partial class FootPrintsSystem : EntitySystem
 {
-    [Dependency] private BodyRigShapeSystem _shape = default!;
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -108,8 +106,7 @@ public sealed partial class FootPrintsSystem : EntitySystem
             return;
 
         var dragging = IsDragging(ent);
-        var size = _shape.Metrics(ent);
-        var stepSize = dragging ? comp.DragSize : comp.StepSize * size.Stride;
+        var stepSize = dragging ? comp.DragSize : comp.StepSize;
         var position = xform.LocalPosition;
         var delta = position - comp.StepPos;
         if (delta.LengthSquared() <= stepSize * stepSize)
@@ -130,7 +127,7 @@ public sealed partial class FootPrintsSystem : EntitySystem
         {
             var rotation = xform.LocalRotation;
             var side = comp.RightStep ? rotation + StepRotationOffset : rotation;
-            Place(comp, grid, step, position + side.RotateVec(comp.OffsetPrint * size.Footprint), rotation + StepRotationOffset);
+            Place(comp, grid, step, position + side.RotateVec(comp.OffsetPrint), rotation + StepRotationOffset);
         }
 
         // Rounding can leave a sliver of alpha, which would place one more print nobody can see.

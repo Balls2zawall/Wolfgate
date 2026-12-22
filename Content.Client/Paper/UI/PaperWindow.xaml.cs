@@ -40,7 +40,6 @@ namespace Content.Client.Paper.UI
         private DragMode _allowedResizeModes = ~DragMode.None;
 
         private readonly Type[] _allowedTags = new Type[] {
-            typeof(Content.Client._WG.ChatFormatting.WGStyleTag), // WOLFGATE(ChatFormatting): draws gradients and effects
             typeof(BoldItalicTag),
             typeof(BoldTag),
             typeof(BulletTag),
@@ -252,7 +251,7 @@ namespace Content.Client.Paper.UI
             EditButtons.Visible = isEditing;
 
             var msg = new FormattedMessage();
-            msg.AddMarkupPermissive(Content.Client._WG.ChatFormatting.WGPaperText.Markup(state.Text)); // WOLFGATE(ChatFormatting): gradients and effects work on paper
+            msg.AddMarkupPermissive(state.Text);
 
             // For premade documents, we want to be able to edit them rather than
             // replace them.

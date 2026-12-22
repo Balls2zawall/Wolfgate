@@ -22,9 +22,6 @@ public sealed partial class ChannelSelectorButton
     private const float WgBarHeight = 3;
     private const float WgBarGap = 2;
 
-    /// <summary>The widest the channel's name may be, in virtual pixels.</summary>
-    private const float WgLabelWidth = 120;
-
     /// <summary>What the button shows while nothing is typed: the channel's name, colour and tooltip.</summary>
     private string? _wgLabel;
     private Color _wgLabelColor = Color.White;
@@ -59,9 +56,6 @@ public sealed partial class ChannelSelectorButton
         var label = Label;
         RemoveChild(label);
         label.HorizontalExpand = true;
-        // A long channel name is cut short rather than widening the whole chat.
-        label.MaxWidth = WgLabelWidth;
-        label.RectClipContent = true;
 
         _wgIcon = new TextureRect
         {

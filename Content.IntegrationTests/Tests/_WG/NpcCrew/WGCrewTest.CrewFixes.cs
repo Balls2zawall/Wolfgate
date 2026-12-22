@@ -41,15 +41,15 @@ public sealed partial class WGCrewTest
                 SEntMan.SpawnAtPosition("SheetSteel1", new EntityCoordinates(source, new Vector2(1.5f + i, 2.5f)));
 
             Assert.That(work.Advance(deck, "skip", WGCrewObjectiveKind.Salvage, source), Is.EqualTo("working"));
-            Assert.That(work.Goal(crew, out var at), Is.True);
+            Assert.That(work.Destination(crew, out var at), Is.True);
             xforms.SetCoordinates(crew, at);
-            WGCrewTree.Step(SEntMan, crew, "WGCrewWorkCompound");
+            work.Perform(crew);
             var first = hands.EnumerateHeld(crew).Single(item => SEntMan.HasComponent<StackComponent>(item));
 
             // The cargo is lost on the way home, so the delivery fails.
             Assert.That(hands.TryDrop(crew, first), Is.True);
             xforms.SetCoordinates(crew, home);
-            WGCrewTree.Step(SEntMan, crew, "WGCrewWorkCompound");
+            work.Perform(crew);
 
             var next = work.Advance(deck, "skip", WGCrewObjectiveKind.Salvage, source);
             if (sheets == 1)
@@ -62,9 +62,9 @@ public sealed partial class WGCrewTest
             }
 
             Assert.That(next, Is.EqualTo("working"), "The failed sheet must not block the other one.");
-            Assert.That(work.Goal(crew, out var other), Is.True);
+            Assert.That(work.Destination(crew, out var other), Is.True);
             xforms.SetCoordinates(crew, other);
-            WGCrewTree.Step(SEntMan, crew, "WGCrewWorkCompound");
+            work.Perform(crew);
             Assert.That(hands.EnumerateHeld(crew).Single(item => SEntMan.HasComponent<StackComponent>(item)), Is.Not.EqualTo(first), "The next job takes the other sheet.");
         });
     }

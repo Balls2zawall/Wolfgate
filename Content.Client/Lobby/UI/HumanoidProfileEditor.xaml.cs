@@ -708,7 +708,6 @@ namespace Content.Client.Lobby.UI
             InitializeMismatchedParts(); // WOLFGATE(Species)
             InitializeBiotype(); // WOLFGATE(Biotype)
             InitializeChatFont(); // WOLFGATE(ChatFont)
-            InitializeVoiceColor(); // WOLFGATE(ChatFormatting)
             InitializeTypingBubble(); // WOLFGATE(TypingBubble)
             InitializeLegStyle(); // WOLFGATE(LegStyle)
             InitializeBodyRig(); // WOLFGATE(BodyRig)
@@ -1385,7 +1384,6 @@ namespace Content.Client.Lobby.UI
             _entManager.DeleteEntity(PreviewDummy);
             PreviewDummy = EntityUid.Invalid;
 
-            UpdateBodyRigStats(); // WOLFGATE(CharacterSize): apply the current layer bounds before rebuilding the preview
             if (Profile == null || !_prototypeManager.HasIndex(Profile.Species))
                 return;
 
@@ -1430,7 +1428,6 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public void SetProfile(HumanoidCharacterProfile? profile, int? slot)
         {
-            CloseVoiceColor(); // WOLFGATE(ChatFormatting): an open picker belongs to the character being left
             Profile = profile?.Clone();
             CharacterSlot = slot;
             IsDirty = false;
@@ -1451,7 +1448,6 @@ namespace Content.Client.Lobby.UI
             UpdateBodyRig(); // WOLFGATE(BodyRig)
             UpdateAugments(); // WOLFGATE(Augments)
             UpdateChatFont(); // WOLFGATE(ChatFont)
-            UpdateVoiceColor(); // WOLFGATE(ChatFormatting)
             UpdateTypingBubble(); // WOLFGATE(TypingBubble)
             UpdateSexControls();
             UpdateGenderControls();
@@ -1959,7 +1955,6 @@ namespace Content.Client.Lobby.UI
                 return;
 
             Profile = Profile.WithCharacterAppearance(Profile.Appearance.WithMarkings(markings.GetForwardEnumerator().ToList()));
-            UpdateBodyRigStats(); // WOLFGATE(CharacterSize): a marking can change the frame even without a preview rebuild
             UpdateGenitalEditor(); // WOLFGATE(Genitals): undergarment and pregnancy notices
             ReloadProfilePreview();
         }
@@ -2095,19 +2090,16 @@ namespace Content.Client.Lobby.UI
         protected override void EnteredTree()
         {
             base.EnteredTree();
-            WatchBodyRig(); // WOLFGATE(CharacterSize): refresh the profile when its body arrives
             ReloadPreview();
         }
 
         protected override void ExitedTree()
         {
             base.ExitedTree();
-            UnwatchBodyRig(); // WOLFGATE(CharacterSize): stop listening for custom bodies
             _entManager.DeleteEntity(PreviewDummy);
             PreviewDummy = EntityUid.Invalid;
             _anatomySaveConfirm?.Close(); // WOLFGATE(Genitals): the editor left the lobby, so there is nothing left to save
             StopEmoteVoicePreview(); // WOLFGATE(EmoteVoices): a closed editor stops its voice preview
-            CloseVoiceColor(); // WOLFGATE(ChatFormatting): the picker goes with the editor
         }
 
         private void SetAge(int newAge)

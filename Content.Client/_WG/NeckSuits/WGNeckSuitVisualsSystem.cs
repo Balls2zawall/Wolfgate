@@ -17,7 +17,6 @@ public sealed partial class WGNeckSuitVisualsSystem : EntitySystem
     [Dependency] private LegStyleSystem _legStyle = default!;
 
     public const string SuitSlot = "outerClothing";
-    private const string NeckSlot = "neck";
 
     public override void Initialize()
     {
@@ -59,11 +58,7 @@ public sealed partial class WGNeckSuitVisualsSystem : EntitySystem
     /// <summary>The slot whose sprite states and clothing visuals this item draws with.</summary>
     public string GetVisualSlot(EntityUid item, string slot)
     {
-        if (IsNeckSuit(item))
-            return SuitSlot;
-
-        // Neckwear names its art for the first neck slot only, and looks the same in the other two.
-        return slot is "neck2" or "neck3" ? NeckSlot : slot;
+        return IsNeckSuit(item) ? SuitSlot : slot;
     }
 
     /// <summary>The outer-suit displacement map for a neck suit, else the one already picked.</summary>

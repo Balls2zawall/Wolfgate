@@ -1,6 +1,5 @@
 using System.Threading;
 using System.Threading.Tasks;
-using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -18,7 +17,6 @@ namespace Content.Server._WG.Xenobiology.NPC;
 /// Picks a hostile in range for a hungry or grown slime to latch onto, never another slime. Tamers are spared unless the
 /// slime is grown and hungry.
 /// </summary>
-[NumobRequires(typeof(SlimeComponent), typeof(MobGrowthComponent), typeof(HungerComponent))]
 public sealed partial class PickSlimeLatchTargetOperator : HTNOperator
 {
     [Dependency] private IEntityManager _ent = default!;
@@ -116,7 +114,6 @@ public sealed partial class PickSlimeLatchTargetOperator : HTNOperator
 /// <summary>
 /// Latches onto the target in <see cref="LatchKey"/>.
 /// </summary>
-[NumobRequires(typeof(SlimeComponent))]
 public sealed partial class SlimeLatchOperator : HTNOperator
 {
     [Dependency] private IEntityManager _ent = default!;

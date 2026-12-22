@@ -299,13 +299,6 @@ public sealed partial class InternetSoundSystem : EntitySystem
             return false;
         }
 
-        // Checked before replacing anything, so a refused request leaves the current track playing.
-        if (!AllowYouTube(uri, out var useCookies, out error))
-        {
-            Report(admin, error!, true);
-            return false;
-        }
-
         // Whatever that ship had is replaced, so its audio comes back rather than piling up.
         if (grid is { } target && _byGrid.TryGetValue(target, out var old))
             Drop(_tracks[old]);
@@ -341,7 +334,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
         // Ship PA is positional, so stereo would only cost memory for an image the speakers throw away.
         var stereo = _cfg.GetCVar(InternetSoundCVars.Stereo) && grid == null && source == null;
 
-        var settings = BuildSettings(stereo, useCookies);
+        var settings = BuildSettings(stereo);
 
         Report(admin, Loc.GetString("wg-internet-sound-fetching", ("url", uri.AbsoluteUri)), false);
 
@@ -367,7 +360,7 @@ public sealed partial class InternetSoundSystem : EntitySystem
             }
             catch (InternetSoundDownloader.FetchException e)
             {
-                _task.RunOnMainThread(() => Fail(id, fetch, FailureMessage(e, useCookies)));
+                _task.RunOnMainThread(() => Fail(id, fetch, Loc.GetString(e.LocKey, ("detail", e.Message))));
             }
             catch (Exception e)
             {

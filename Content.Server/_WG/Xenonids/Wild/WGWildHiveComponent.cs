@@ -61,20 +61,12 @@ public sealed partial class WGWildHiveComponent : Component
     [DataField]
     public int BroodBase = 1;
 
-    /// <summary>Time without a loss before the next replacement.</summary>
+    /// <summary>How long a lost xeno takes to replace.</summary>
     [DataField]
-    public TimeSpan BroodInterval = TimeSpan.FromMinutes(8);
+    public TimeSpan BroodInterval = TimeSpan.FromMinutes(3);
 
     [ViewVariables]
     public TimeSpan NextBrood;
-
-    /// <summary>Whether this core is using the accelerated replacement schedule.</summary>
-    [ViewVariables]
-    public bool Maturing;
-
-    /// <summary>Whether a loss has already started this replacement timer.</summary>
-    [ViewVariables]
-    public bool Replacing;
 
     /// <summary>How near a player must be for the hive to grow and its brood to come out.</summary>
     [DataField]
@@ -99,7 +91,7 @@ public sealed partial class WGWildHiveComponent : Component
     public EntProtoId Jelly = "WGXenoRoyalJellyJar";
 
     [DataField]
-    public EntProtoId Chitin = "WGXenoChitinChunk";
+    public EntProtoId Chitin = "ChitinChunk";
 
     /// <summary>The surface pylon over the cavern mouth it grew by.</summary>
     [ViewVariables]

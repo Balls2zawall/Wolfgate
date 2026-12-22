@@ -45,7 +45,7 @@ namespace Content.Client.Construction
         }
 
         /// <inheritdoc />
-        public override void StartHijack(PlacementSystem manager) // WOLFGATE(EngineCompat): engine v299 replaced PlacementManager with PlacementSystem
+        public override void StartHijack(PlacementManager manager)
         {
             base.StartHijack(manager);
             manager.CurrentTextures = _prototype?.Layers.Select(sprite => sprite.DirFrame0()).ToList();

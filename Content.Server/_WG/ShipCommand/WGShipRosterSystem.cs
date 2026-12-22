@@ -3,7 +3,6 @@ using Content.Server.Administration.Logs;
 using Content.Server.Chat.Systems;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
-using Content.Server._WG.Numob;
 using Content.Server._WG.Traders;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.Traders;
@@ -268,8 +267,9 @@ public sealed class WGShipRosterSystem : EntitySystem
         if (TryComp<WGCrewComponent>(mob, out var crew))
         {
             crew.Duty = WGCrewDuties.Guard;
-            EnsureComp<MobRulesComponent>(mob).Engagement = MobEngagement.Never;
-            _crew.SetPost((mob, crew), grid.Comp.Bay);
+            crew.Engagement = WGCrewEngagement.Never;
+            crew.Post = grid.Comp.Bay;
+            _crew.Apply((mob, crew));
         }
 
         var relieved = EnsureComp<WGShipRelievedComponent>(mob);
@@ -302,10 +302,9 @@ public sealed class WGShipRosterSystem : EntitySystem
                 return false;
 
             mob = crewman;
-            // Before the mission, which puts his kit on numob's values.
+            _setup.ApplyMission(mob, grid, Mission(grid.Comp));
             if (grid.Comp.InfiniteAmmo && TryComp<WGCrewComponent>(mob, out var crewComp))
                 crewComp.InfiniteAmmo = true;
-            _setup.ApplyMission(mob, grid, Mission(grid.Comp));
             fromBay = arrival != slot.Post;
             if (fromBay)
                 _crew.SetPost(mob, slot.Post);

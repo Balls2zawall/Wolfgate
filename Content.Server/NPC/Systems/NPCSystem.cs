@@ -193,8 +193,15 @@ namespace Content.Server.NPC.Systems
                 if (_mobState.IsIncapacitated(npcUid))
                     continue;
 
-                var npcCoords = npcTransform.Coordinates;
-                var hasNearbyPlayer = false;
+                // WOLFGATE(Vehicles) START: an NPC in a vehicle's cabin is where the vehicle is too, as players are, or he sleeps on boarding.
+                // var npcCoords = npcTransform.Coordinates;
+                var npcCoords = WgPlayerPresence(npcUid);
+                // WOLFGATE END
+                // WOLFGATE(NpcCrew): ship crews with something to do must work even without nearby player bodies.
+                // var hasNearbyPlayer = false;
+                var hasNearbyPlayer = EntityManager.System<Content.Server._WG.NpcCrew.Systems.WGCrewSleepSystem>().StaysAwake(npcUid);
+                // WOLFGATE(Waypoints): a helm on autopilot flies on with nobody living near, such as an admin ghost at it.
+                hasNearbyPlayer |= EntityManager.System<Content.Server._WG.Waypoints.WGWaypointSystem>().AutopilotEngaged(npcUid, htn);
 
                 var minDistance = htn.SleepPlayerCheckRangeOverride ?? _playerPauseDistance; // Mono
                 // Mono
@@ -218,7 +225,7 @@ namespace Content.Server.NPC.Systems
                             || TryComp<MobStateComponent>(playerEnt, out var state) && state.CurrentState != MobState.Alive)
                             continue;
 
-                        var playerCoords = Transform(playerEnt).Coordinates;
+                        var playerCoords = WgPlayerPresence(playerEnt); // WOLFGATE(Vehicles): a player in a vehicle's cabin is where the vehicle is.
 
                         if (npcCoords.TryDistance(EntityManager, playerCoords, out var distance) &&
                             distance <= minDistance)

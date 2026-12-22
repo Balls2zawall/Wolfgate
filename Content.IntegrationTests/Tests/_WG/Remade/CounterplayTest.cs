@@ -14,7 +14,6 @@ using Content.Server._WG.Remade.Monolith;
 using Content.Server._WG.Warheads;
 using Content.Server.Body.Systems;
 using Content.Server.Destructible;
-using Content.Server.NPC.HTN;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Remade;
@@ -187,8 +186,6 @@ public sealed class CounterplayTest
             arc = entMan.SpawnEntity("WGRemadeCutterArc", map.GridCoords);
             slasher = entMan.SpawnEntity(Slasher, At(map, 10, 10));
             shot = entMan.SpawnEntity(Slasher, At(map, 4, 0));
-            // The test checks a fixed tile after a second of simulation. Keep the NPC from leaving it.
-            entMan.GetComponent<HTNComponent>(shot).Enabled = false;
             cutter = entMan.SpawnEntity("WGRemadeCutter", At(map, 0, 0));
         });
         await pair.RunSeconds(1f);
@@ -208,8 +205,6 @@ public sealed class CounterplayTest
             Assert.That(limbs.Severed, Does.Not.Contain("chest"));
             Assert.That(Total(entMan, slasher), Is.LessThan(100f), "taking an arm killed it outright.");
 
-            var position = entMan.GetComponent<TransformComponent>(shot).Coordinates;
-            Assert.That(entMan.System<SharedTransformSystem>().InRange(position, At(map, 4, 0), 0.1f));
             var gun = entMan.GetComponent<GunComponent>(cutter);
             var battery = entMan.GetComponent<BatteryComponent>(cutter);
             var before = battery.CurrentCharge;

@@ -42,9 +42,7 @@ public sealed class PlanetAmbiencePrototypeTest
                     AssertSoundExists(sound, resources, profile.ID);
             }
 
-            // The sector's own worlds. The pockets' worlds (Rests module) have profiles too, built from these beds.
-            var sector = Worlds.Select(world => prototypes.Index<WGPlanetSurfacePrototype>($"WGSurface{world}").PlanetType.Id).ToHashSet();
-            var profiles = all.Where(p => p.PlanetType != null && sector.Contains(p.PlanetType.Value.Id)).ToList();
+            var profiles = all.Where(p => p.PlanetType != null).ToList();
             Assert.That(profiles, Has.Count.EqualTo(Worlds.Length));
             var imported = new HashSet<string>();
             foreach (var sound in profiles.SelectMany(p => p.Loops.Concat(p.DayLoops).Concat(p.NightLoops).Concat(p.OneShots).Concat(p.DayOneShots).Concat(p.NightOneShots)))

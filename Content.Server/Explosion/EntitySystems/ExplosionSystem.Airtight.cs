@@ -87,8 +87,6 @@ public sealed partial class ExplosionSystem
 
         var tolerance = new FixedPoint2[_explosionTypes.Count];
         var blockedDirections = AtmosDirection.Invalid;
-        var wgFan = false; // WOLFGATE(Explosion)
-        var wgBlocker = false; // WOLFGATE(Explosion)
 
         var anchoredEnumerator = _map.GetAnchoredEntitiesEnumerator(gridId, grid, tile);
 
@@ -98,22 +96,8 @@ public sealed partial class ExplosionSystem
                 continue;
 
             blockedDirections |= airtight.AirBlockedDirection;
-            // WOLFGATE(Explosion) START: a fan on a door's tile doesn't make the door unbreakable
-            // GetExplosionTolerance(uid.Value, tolerance);
-            if (WgOnlyHoldsAir(uid.Value))
-            {
-                wgFan = true;
-                continue;
-            }
-
-            wgBlocker = true;
             GetExplosionTolerance(uid.Value, tolerance);
-            // WOLFGATE END
         }
-
-        // WOLFGATE(Explosion): a fan with no other blocker stops a blast, as it always has
-        if (wgFan && !wgBlocker)
-            Array.Fill(tolerance, ToleranceValues.Invulnerable);
 
         // Log.Info($"UPDATE {gridId}/{tile}: {blockedDirections}");
 
@@ -139,7 +123,7 @@ public sealed partial class ExplosionSystem
         if (existed)
         {
             ref var prevEntry = ref _toleranceData[tileEntry.ToleranceCacheIndex];
-            if (prevEntry.Values == cacheKey && tileEntry.BlockedDirections == blockedDirections) // WOLFGATE(Explosion): the sides can change under the same strongest blocker
+            if (prevEntry.Values == cacheKey)
             {
                 // No change.
                 return;
@@ -237,8 +221,7 @@ public sealed partial class ExplosionSystem
             totalDamageTarget = _destructibleSystem.DestroyedAt(uid, destructible);
         }
 
-        if (totalDamageTarget == FixedPoint2.MaxValue || !_damageableQuery.TryGetComponent(uid, out var damageable)
-            || WgInGodmode(uid)) // WOLFGATE(Explosion): it takes no damage, so it never breaks
+        if (totalDamageTarget == FixedPoint2.MaxValue || !_damageableQuery.TryGetComponent(uid, out var damageable))
         {
             for (var i = 0; i < explosionTolerance.Length; i++)
             {
@@ -282,10 +265,7 @@ public sealed partial class ExplosionSystem
                 ? (float) ((totalDamageTarget - damageable.TotalDamage) / damagePerIntensity)
                 : ToleranceValues.Invulnerable;
 
-            // WOLFGATE(Explosion) START: the strongest blocker on the tile counts, as documented, not the last one listed
-            // explosionTolerance[index] = toleranceValue;
-            explosionTolerance[index] = FixedPoint2.Max(explosionTolerance[index], toleranceValue);
-            // WOLFGATE END
+            explosionTolerance[index] = toleranceValue;
         }
     }
 

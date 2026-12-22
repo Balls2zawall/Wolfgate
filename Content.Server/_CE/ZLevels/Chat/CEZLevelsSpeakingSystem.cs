@@ -48,7 +48,6 @@ public sealed partial class CEZLevelsSpeakingSystem : EntitySystem
 
         var globalPosition = _transform.GetWorldPosition(xform);
         var message = args.Message;
-        var wgWords = _chat.WgStyleFor(ent, message); // WOLFGATE(ChatFormatting): taken now, since the other decks hear it after a delay
 
         //Try transmit message to 1 zlevel down
         if (_zLevel.TryMapDown(sourceMap.Value, out var belowMapUid) &&
@@ -58,7 +57,6 @@ public sealed partial class CEZLevelsSpeakingSystem : EntitySystem
                 belowMapComp,
                 globalPosition,
                 message,
-                wgWords, // WOLFGATE(ChatFormatting)
                 Loc.GetString("ce-zlevel-voice-from-up", ("name", Identity.Name(ent, EntityManager))));
         }
 
@@ -70,12 +68,11 @@ public sealed partial class CEZLevelsSpeakingSystem : EntitySystem
                 aboveMapComp,
                 globalPosition,
                 message,
-                wgWords, // WOLFGATE(ChatFormatting)
                 Loc.GetString("ce-zlevel-voice-from-down", ("name", Identity.Name(ent, EntityManager))));
         }
     }
 
-    private void TransmitMessageToZLevel(MapComponent mapComp, Vector2 position, string message, Content.Shared._WG.ChatFormatting.WGStyledText wgWords, string nameOverride) // WOLFGATE(ChatFormatting): the speaker's colours
+    private void TransmitMessageToZLevel(MapComponent mapComp, Vector2 position, string message, string nameOverride)
     {
         var targetPos = new MapCoordinates(position, mapComp.MapId);
         var transmit = Spawn(null, targetPos);
@@ -90,7 +87,6 @@ public sealed partial class CEZLevelsSpeakingSystem : EntitySystem
                 if (TerminatingOrDeleted(transmit))
                     return;
 
-                using var wgStyle = _chat.WgRepeatStyle(transmit, wgWords); // WOLFGATE(ChatFormatting): said again in the speaker's colours
                 _chat.TrySendInGameICMessage(
                     transmit,
                     message,

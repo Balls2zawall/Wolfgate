@@ -7,7 +7,6 @@ using Content.IntegrationTests.Tests._WG.ShipAccess;
 using Content.Server._WG.CrewBarks;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
-using Content.Server._WG.Numob;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared._WG.NpcCrew;
@@ -67,7 +66,7 @@ public sealed class WGCrewBarkTest
 
             var barker = entMan.GetComponent<WGCrewBarkerComponent>(crew);
             var said = barker.Said;
-            var aggro = entMan.System<MobAggroSystem>();
+            var memories = entMan.GetComponent<NPCRetaliationComponent>(crew).AttackMemories;
             var hostiles = entMan.GetComponentOrNull<FactionExceptionComponent>(crew)?.Hostiles;
             var struck = entMan.GetComponent<WGCrewComponent>(crew).Struck;
             Assert.Multiple(() =>
@@ -78,7 +77,7 @@ public sealed class WGCrewBarkTest
                     "The Boss's punch draws one thank-you; the shove right after is inside its gap.");
                 Assert.That(entMan.System<WGCrewBarkSystem>().Lines("marine", WGCrewBark.Struck), Does.Contain(barker.LastLine),
                     "The line is a marine's or a common thank-you.");
-                Assert.That(aggro.HasGrudge(crew, owner), Is.False, "The crewman doesn't remember the Boss as an attacker.");
+                Assert.That(memories.ContainsKey(owner), Is.False, "The crewman doesn't remember the Boss as an attacker.");
                 Assert.That(hostiles?.Contains(owner) ?? false, Is.False, "Nor is he hostile to the Boss.");
                 Assert.That(struck.ContainsKey(owner), Is.False, "Nor does he go after the Boss.");
                 Assert.That(entMan.System<WGCrewSecuritySystem>().IsAuthorized(crew, owner), Is.True,
@@ -106,11 +105,11 @@ public sealed class WGCrewBarkTest
 
             var barker = entMan.GetComponent<WGCrewBarkerComponent>(crew);
             var said = barker.Said;
-            var aggro = entMan.System<MobAggroSystem>();
+            var memories = entMan.GetComponent<NPCRetaliationComponent>(crew).AttackMemories;
             var struck = entMan.GetComponent<WGCrewComponent>(crew).Struck;
             Assert.Multiple(() =>
             {
-                Assert.That(aggro.HasGrudge(crew, stranger), Is.True, "The crewman remembers a stranger who hit him.");
+                Assert.That(memories.ContainsKey(stranger), Is.True, "The crewman remembers a stranger who hit him.");
                 Assert.That(struck.ContainsKey(stranger), Is.True, "And goes after him.");
                 Assert.That(entMan.System<WGCrewSecuritySystem>().IsAuthorized(crew, stranger), Is.False,
                     "And turns him away.");

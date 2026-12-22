@@ -113,9 +113,6 @@ public sealed partial class SharedXenoResinSurgeSystem : EntitySystem
             !TryComp(gridId, out MapGridComponent? grid))
             return;
 
-        if (_weeds.BlocksCavernAccess(target, xeno.Owner))
-            return;
-
         if (!_examine.InRangeUnOccluded(xeno.Owner, target, xeno.Comp.Range))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-resin-surge-see-fail"), xeno, xeno);
@@ -234,10 +231,8 @@ public sealed partial class SharedXenoResinSurgeSystem : EntitySystem
         {
             foreach (var turf in _sharedMap.GetTilesIntersecting(gridId, grid, Box2.CenteredAround(coords.Position, new(xeno.Comp.StickyResinRadius * 2, xeno.Comp.StickyResinRadius * 2)), false))
             {
-                var tile = _turf.GetTileCenter(turf);
-                if (!_weeds.BlocksCavernAccess(tile, null) &&
-                    !_rmcMap.HasAnchoredEntityEnumerator<StickyResinSurgeBlockerComponent>(tile, out _))
-                    SurgeStickyResin(xeno, tile);
+                if (!_rmcMap.HasAnchoredEntityEnumerator<StickyResinSurgeBlockerComponent>(_turf.GetTileCenter(turf), out _))
+                    SurgeStickyResin(xeno, _turf.GetTileCenter(turf));
             }
         }
 

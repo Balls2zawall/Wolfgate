@@ -57,7 +57,6 @@ public sealed partial class WGEncounterSystem
         var key = marker.Key;
         RemComp<WGEncounterGridComponent>(grid);
         RemComp<WGHoldFireComponent>(grid);
-        RemComp<WGCrewTruceComponent>(grid);
         if (TryComp<WGDockingClampComponent>(grid, out var clamps))
         {
             EntityManager.System<WGDockingClampSystem>().Release((grid, clamps), null);

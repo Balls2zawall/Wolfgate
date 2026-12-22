@@ -1,10 +1,9 @@
 using System.Linq;
 using System.Numerics;
-using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Modsuits;
 using Content.Shared._WG.Modsuits.Components;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface.Controls;
-using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -21,20 +20,16 @@ public sealed class ModSuitWindowTest
 
         await pair.Client.WaitAssertion(() =>
         {
-            var res = pair.Client.ResolveDependency<IResourceManager>();
-            foreach (var name in new[]
+            var cache = pair.Client.ResolveDependency<IResourceCache>();
+            var icons = cache.GetResource<RSIResource>("/Textures/_WG/Modsuits/icons.rsi").RSI;
+            foreach (var state in new[]
                      {
                          "power-off", "lock", "lock-open", "wifi", "arrow-up", "arrow-down", "eject",
-                         "plug", "lightbulb", "bolt", "floppy-disk", "gear", "thumbtack",
+                         "plug", "lightbulb", "bolt", "save", "cog", "thumbtack",
+                         "check-square-o", "square-o", "exclamation-triangle", "paint-brush",
                      })
             {
-                Assert.That(res.ContentFileExists(WGFontAwesome.TexturePath(name)), Is.True, $"missing MODsuit UI icon '{name}'");
-            }
-
-            foreach (var name in new[] { "square-check", "square" })
-            {
-                Assert.That(res.ContentFileExists(WGFontAwesome.TexturePath(name, WGFontAwesomeStyle.Regular)), Is.True,
-                    $"missing MODsuit UI icon '{name}'");
+                Assert.That(icons.TryGetState(state, out _), Is.True, $"missing MODsuit UI icon '{state}'");
             }
 
             using var window = new ModSuitWindow();

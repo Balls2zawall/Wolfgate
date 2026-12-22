@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.RMCCore.Actions;
 
 using Content.Shared._WG.RMCCore.Damage;
@@ -46,7 +45,6 @@ using Content.Shared.Standing;
 using Content.Shared.StatusEffect;
 using Content.Shared.Tag;
 using Content.Shared.Throwing;
-using Content.Shared.Zombies;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -428,9 +426,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (ent.Comp.MaxCount <= 0)
             return;
 
-        // WOLFGATE: RMC's line was not localized and didn't say what it counted
-        var remaining = (int) (ent.Comp.MaxCount - ent.Comp.Count);
-        args.PushMarkup(Loc.GetString("wg-parasite-resistance-examine", ("count", remaining)));
+        var remaining = (int)(ent.Comp.MaxCount - ent.Comp.Count);
+        var color = remaining > 0 ? "green" : "red";
+        args.PushMarkup($"It can take [color={color}]{remaining}[/color] more hit{(remaining == 1 ? "" : "s")}.");
     }
 
     private void OnVictimInfectedMapInit(Entity<VictimInfectedComponent> victim, ref MapInitEvent args)
@@ -526,7 +524,6 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                && parasite.Comp.InfectedVictim == null
                && !infected.BeingInfected
                && !HasComp<ParasiteSpentComponent>(parasite)
-               && !HasComp<ZombieComponent>(victim)
                && !HasComp<WGParasiteBiteOnlyComponent>(parasite) // WOLFGATE: admin bite-only variants never infect
                && !HasComp<VictimInfectedComponent>(victim);
     }
@@ -977,9 +974,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             {
                 TryComp(containedEntity, out ParasiteResistanceComponent? resistance);
 
-                // WOLFGATE: a modsuit's helmet only keeps a parasite out while it is sealed
-                if (resistance != null && resistance.Count < resistance.MaxCount &&
-                    (!TryComp(containedEntity, out ModPartComponent? part) || part.Sealed))
+                if (resistance != null && resistance.Count < resistance.MaxCount)
                 {
                     resistance.Count += 1;
                     Dirty(containedEntity, resistance);

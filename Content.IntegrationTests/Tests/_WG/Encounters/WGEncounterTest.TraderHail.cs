@@ -34,8 +34,7 @@ public sealed partial class WGEncounterTest
     captain: false
     deckhands: 0
     guards: 1
-    # Staff the guns so the guard stays available to challenge visitors.
-    roles: [ WGCrewPilot, WGCrewDeckhand, WGCrewGunner ]
+    roles: [ WGCrewPilot, WGCrewDeckhand ]
     passengers: [ WGTraderWanderer ]
     wander: 3
     wanderRadius: 2000

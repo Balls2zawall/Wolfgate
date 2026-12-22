@@ -198,10 +198,12 @@ public sealed class WGMappingTestModeTest
                 Assert.That(mapping.CanEdit(a, session.RootMap), Is.False);
                 Assert.That(mapping.CanMap(a), Is.False);
                 Assert.That(canUse.Allowed, Is.False, "Tools requests are refused.");
-                Assert.That(mapping.AllowPlacement(a, new RequestPlaceEntitiesEvent
+                Assert.That(mapping.AllowPlacement(a, new MsgPlacement
                 {
-                    Prototype = "WallSolid",
-                    Coordinates = new List<NetCoordinates> { ownCoords },
+                    PlaceType = PlacementManagerMessage.RequestPlacement,
+                    EntityTemplateName = "WallSolid",
+                    NetCoordinates = ownCoords,
+                    Align = "None",
                 }), Is.False, "Engine placement is refused.");
             });
 

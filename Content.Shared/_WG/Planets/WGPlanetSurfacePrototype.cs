@@ -1,7 +1,6 @@
 using Content.Shared._DV.Planet;
 using Content.Shared._FarHorizons.StarSystem.Prototypes;
 using Content.Shared._WG.PlanetPois;
-using Content.Shared.Maps;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -41,16 +40,9 @@ public sealed partial class WGPlanetSurfacePrototype : IPrototype
     [DataField]
     public bool Preload = true;
 
-    /// <summary>
-    /// The tile the world's rim is laid in once it is preloaded, with the barrier moved in to its inner edge; null
-    /// lays none.
-    /// </summary>
+    /// <summary>The wall laid on the outermost ring of ground tiles once the world is preloaded; null lays none.</summary>
     [DataField]
-    public ProtoId<ContentTileDefinition>? BoundaryTile = "WGPlanetRimRock";
-
-    /// <summary>A wall laid on the outermost ring of ground tiles instead, one entity a tile; null lays none.</summary>
-    [DataField]
-    public EntProtoId? BoundaryWall;
+    public EntProtoId? BoundaryWall = "WGPlanetBoundaryWall";
 
     /// <summary>The points of interest rolled onto the world each round before its preload; null places none.</summary>
     [DataField]
@@ -95,13 +87,6 @@ public sealed partial class WGPlanetSurfacePrototype : IPrototype
     /// <summary>Whether this world is sanctioned; entering an unsanctioned world's orbit asks for confirmation.</summary>
     [DataField]
     public bool Sanctioned = true;
-
-    /// <summary>
-    /// What the entry confirmation says of an unsanctioned world in place of the usual warning, with the planet's name
-    /// as $planet.
-    /// </summary>
-    [DataField]
-    public LocId? EntryWarning;
 
     /// <summary>Fixed ground biome seed so terrain repeats every round; null rolls a new seed each start.</summary>
     [DataField]

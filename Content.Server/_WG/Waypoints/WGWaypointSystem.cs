@@ -1,4 +1,3 @@
-using Content.Server._WG.Numob;
 using System.Numerics;
 using Content.Server.NPC.HTN;
 using Content.Server.Shuttles.Components;
@@ -21,7 +20,6 @@ public sealed partial class WGWaypointSystem : EntitySystem
         SubscribeLocalEvent<UserInterfaceComponent, WGWaypointAddMessage>(OnAdd);
         SubscribeLocalEvent<UserInterfaceComponent, WGWaypointRemoveMessage>(OnRemove);
         SubscribeLocalEvent<GridSplitEvent>(OnGridSplit);
-        SubscribeLocalEvent<ShuttleConsoleComponent, NPCStayAwakeEvent>(OnStayAwake);
     }
 
     /// <summary>Gives every piece of a split ship the waypoints, so a cockpit that breaks off keeps them.</summary>
@@ -53,11 +51,11 @@ public sealed partial class WGWaypointSystem : EntitySystem
             TryRemove(ent, args.Id);
     }
 
-    /// <summary>A helm with an autopilot target keeps its planner awake with no living player near.</summary>
-    private void OnStayAwake(Entity<ShuttleConsoleComponent> ent, ref NPCStayAwakeEvent args)
+    /// <summary>Whether a helm has an autopilot target, which keeps its planner awake with no living player near.</summary>
+    public bool AutopilotEngaged(EntityUid uid, HTNComponent htn)
     {
-        if (args.Htn.Blackboard.TryGetValue<EntityCoordinates>(ent.Comp.AutopilotTargetKey, out _, EntityManager))
-            args.StaysAwake = true;
+        return TryComp<ShuttleConsoleComponent>(uid, out var helm) &&
+               htn.Blackboard.TryGetValue<EntityCoordinates>(helm.AutopilotTargetKey, out _, EntityManager);
     }
 
     /// <summary>Marks a waypoint on the console's grid and current map; false when the input or the grid doesn't allow it.</summary>

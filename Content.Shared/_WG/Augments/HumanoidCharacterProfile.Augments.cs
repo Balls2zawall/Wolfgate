@@ -62,9 +62,6 @@ public sealed partial class HumanoidCharacterProfile
             AugmentImplants = new(other.AugmentImplants),
             AugmentUnlocks = new(other.AugmentUnlocks),
             AugmentFound = new(other.AugmentFound),
-            BioAugments = other.BioAugments,
-            BankedGoo = other.BankedGoo,
-            BioOrder = new(),
         };
     }
 
@@ -78,8 +75,7 @@ public sealed partial class HumanoidCharacterProfile
 
     private bool AugmentsEqual(HumanoidCharacterProfile other)
     {
-        return BioEqual(other)
-               && Augments.Count == other.Augments.Count
+        return Augments.Count == other.Augments.Count
                && Augments.All(a => other.Augments.TryGetValue(a.Key, out var o) && o == a.Value)
                && AugmentImplants.SetEquals(other.AugmentImplants)
                && WGAugmentRules.SameCopies(AugmentUnlocks, other.AugmentUnlocks)
@@ -89,8 +85,6 @@ public sealed partial class HumanoidCharacterProfile
     private void EnsureAugmentsValid(IPrototypeManager proto, IComponentFactory factory)
     {
         // Crafted network data can deliver null.
-        BioOrder ??= new();
-        BioAugments ??= "";
         Augments = WGAugmentRules.Validate(Species, Augments, TraitPreferences, proto, factory, Biotype, BodyRig != null);
         AugmentImplants = WGAugmentRules.ValidateImplants(Species, Augments, AugmentImplants, TraitPreferences, proto, factory, Biotype, BodyRig != null);
         AugmentUnlocks = (AugmentUnlocks ?? new()).Take(WGAugmentRules.MaxCopies).Where(u => proto.HasIndex(u)).ToList();

@@ -118,14 +118,7 @@ public sealed partial class CPRSystem : EntitySystem
             BlockDuplicate = true
         };
 
-        // WOLFGATE(LiveFixes) START: the CPR loop plays only for a do-after that started
-        // Using the verb again cancels the running CPR and is refused as a duplicate, so its loop had nothing to stop it.
-        // _doAfterSystem.TryStartDoAfter(doAfterArgs);
-        if (!_doAfterSystem.TryStartDoAfter(doAfterArgs))
-            return;
-
-        performer.Comp.CPRPlayingStream = _audio.Stop(performer.Comp.CPRPlayingStream);
-        // WOLFGATE END
+        _doAfterSystem.TryStartDoAfter(doAfterArgs);
 
         var playingStream = _audio.PlayPvs(performer.Comp.CPRSound, performer, AudioParams.Default.WithLoop(true));
         if (!playingStream.HasValue)

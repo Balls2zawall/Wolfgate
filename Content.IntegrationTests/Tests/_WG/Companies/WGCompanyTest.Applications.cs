@@ -193,11 +193,11 @@ public sealed partial class WGCompanyTest
             state = await Request(new(WGCompanyAction.Refresh));
             Assert.That(state.Own!.Ledger[0].Kind, Is.EqualTo(WGCompanyLedgerKind.Loadout));
 
-            // The client reads job icons for the rank icon editor from loaded textures. A headless client never draws, so only the request is tested.
+            // The client reads job icons for the rank icon editor, from textures a packaged build still has.
             var icon = prototypes.EnumeratePrototypes<JobIconPrototype>().First(entry => entry.Icon is SpriteSpecifier.Rsi);
-            var readable = false;
-            await pair.Client.WaitPost(() => readable = client.ReadIconPreset(icon.Icon, _ => { }));
-            Assert.That(readable, Is.True);
+            byte[] preset = null;
+            await pair.Client.WaitPost(() => preset = client.ReadIconPreset(icon.Icon));
+            Assert.That(preset, Has.Length.EqualTo(WGCompanyPolicy.IconBytes));
         }
         finally
         {

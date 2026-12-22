@@ -4,7 +4,6 @@ using Robust.Client.Graphics;
 using Robust.Shared.Graphics;
 using System.IO;
 using Robust.Client.ResourceManagement;
-using Robust.Client.UserInterface;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Utility;
 using SixLabors.ImageSharp;
@@ -19,7 +18,6 @@ public sealed partial class WGCompanyClientSystem : EntitySystem
     [Dependency] private IResourceManager _resources = default!;
     [Dependency] private SpriteSystem _sprites = default!;
     [Dependency] private IResourceCache _cache = default!;
-    [Dependency] private IUserInterfaceManager _ui = default!;
 
     /// <summary>The latest snapshot for this connection.</summary>
     public WGCompanyState? State { get; private set; }
@@ -33,7 +31,6 @@ public sealed partial class WGCompanyClientSystem : EntitySystem
     public event Action<WGCompanyProfileEvent>? ProfileReceived;
 
     private WGCompanyWindow? _window;
-    private WGIconPixelReader? _iconReader;
     private readonly Dictionary<int, (int Version, Texture? Texture, byte[]? Pixels)> _logos = new();
     private readonly HashSet<(int, int)> _requested = new();
     private readonly Dictionary<int, (int Version, ResPath? Path, byte[]? Pixels)> _rankIcons = new();
@@ -52,8 +49,6 @@ public sealed partial class WGCompanyClientSystem : EntitySystem
     {
         base.Shutdown();
         _window?.Close();
-        _iconReader?.Orphan();
-        _iconReader = null;
     }
 
     private void OnState(WGCompanyState state)
@@ -142,21 +137,28 @@ public sealed partial class WGCompanyClientSystem : EntitySystem
 
     public void Send(WGCompanyRequest request) => RaiseNetworkEvent(request);
 
-    /// <summary>Hands over a job icon's top-left icon-sized corner as raw RGBA once it has been drawn, or returns false if
-    /// the icon is too small. Read from the loaded texture: packaged clients pack RSIs into one file and packaged servers
-    /// don't have textures at all.</summary>
-    public bool ReadIconPreset(SpriteSpecifier icon, Action<byte[]> read)
+    /// <summary>A job icon's top-left icon-sized corner as raw RGBA, or null if it's too small. Read from the loaded texture:
+    /// packaged clients pack RSIs into one file and packaged servers don't have textures at all.</summary>
+    public byte[]? ReadIconPreset(SpriteSpecifier icon)
     {
         var texture = _sprites.Frame0(icon);
-        if (texture.Width < WGCompanyPolicy.IconSize || texture.Height < WGCompanyPolicy.IconSize)
-            return false;
-        if (_iconReader == null)
+        var size = WGCompanyPolicy.IconSize;
+        if (texture.Width < size || texture.Height < size)
+            return null;
+        var pixels = new byte[WGCompanyPolicy.IconBytes];
+        for (var y = 0; y < size; y++)
         {
-            _iconReader = new WGIconPixelReader();
-            _ui.RootControl.AddChild(_iconReader);
+            for (var x = 0; x < size; x++)
+            {
+                var pixel = texture.GetPixel(x, y);
+                var i = (y * size + x) * 4;
+                pixels[i] = pixel.RByte;
+                pixels[i + 1] = pixel.GByte;
+                pixels[i + 2] = pixel.BByte;
+                pixels[i + 3] = pixel.AByte;
+            }
         }
-        _iconReader.Read(texture, read);
-        return true;
+        return pixels;
     }
 
     /// <summary>Opens the Company window, or brings it forward.</summary>

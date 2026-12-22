@@ -1,4 +1,3 @@
-using Content.Shared._WG.Xenonids.Construction.EggMorpher;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Hands.Systems;
@@ -19,8 +18,6 @@ using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Robust.Shared.Random;
-using System.Linq;
-using System.Numerics;
 
 namespace Content.Server._WG.Xenonids.Parasite;
 
@@ -37,8 +34,8 @@ public sealed partial class XenoParasiteThrowerSystem : SharedXenoParasiteThrowe
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private RMCObstacleSlammingSystem _rmcObstacleSlamming = default!;
-    [Dependency] private EggMorpherSystem _morpher = default!;
 
     public override void Initialize()
     {
@@ -64,33 +61,18 @@ public sealed partial class XenoParasiteThrowerSystem : SharedXenoParasiteThrowe
         // parasite OR try to throw a held parasite
         if (_interact.InRangeUnobstructed(xeno, target))
         {
-            var clickedEntities = _lookup.GetEntitiesInRange(target, 0.5f, LookupFlags.Approximate | LookupFlags.Uncontained);
+            var clickedEntities = _lookup.GetEntitiesIntersecting(target);
             var tileHasParasites = false;
 
-            foreach (var possibleParasiteOrMorpher in clickedEntities)
+            foreach (var possibleParasite in clickedEntities)
             {
-                if (TryComp<EggMorpherComponent>(possibleParasiteOrMorpher, out var morpher) && _hive.FromSameHive(xeno.Owner, possibleParasiteOrMorpher))
-                {
-                    if (morpher.CurParasites <= 0 || xeno.Comp.CurParasites >= xeno.Comp.MaxParasites)
-                        continue;
-
-                    if (TryComp<FlammableComponent>(xeno, out var fire) && fire.OnFire)
-                    {
-                        _popup.PopupEntity(Loc.GetString("rmc-xeno-throw-parasite-empty-on-fire", ("morpher", possibleParasiteOrMorpher)), xeno, args.Performer, PopupType.MediumCaution);
-                        continue;
-                    }
-
-                    _morpher.EggMorpherEmpty((possibleParasiteOrMorpher, morpher), xeno);
-                    return;
-                }
-
-                if (_mobState.IsDead(possibleParasiteOrMorpher))
+                if (_mobState.IsDead(possibleParasite))
                     continue;
 
-                if (!HasComp<XenoParasiteComponent>(possibleParasiteOrMorpher))
+                if (!HasComp<XenoParasiteComponent>(possibleParasite))
                     continue;
 
-                if (!HasComp<ParasiteAIComponent>(possibleParasiteOrMorpher))
+                if (!HasComp<ParasiteAIComponent>(possibleParasite))
                     continue;
 
                 tileHasParasites = true;
@@ -101,7 +83,7 @@ public sealed partial class XenoParasiteThrowerSystem : SharedXenoParasiteThrowe
                     return;
                 }
 
-                AddParasite(possibleParasiteOrMorpher, xeno);
+                AddParasite(possibleParasite, xeno);
             }
 
             if (tileHasParasites)
@@ -270,6 +252,48 @@ public sealed partial class XenoParasiteThrowerSystem : SharedXenoParasiteThrowe
         UpdateParasiteClingers(xeno);
 
         return Spawn(xeno.Comp.ParasitePrototype);
+    }
+
+    private void UpdateParasiteClingers(Entity<XenoParasiteThrowerComponent> xeno)
+    {
+        var parasiteNumber = Math.Min(Math.Ceiling((((double)xeno.Comp.CurParasites / xeno.Comp.MaxParasites) * xeno.Comp.NumPositions)), xeno.Comp.NumPositions);
+
+        var overlayNumbers = xeno.Comp.VisiblePositions.Count(position => position == true);
+
+        if (overlayNumbers > parasiteNumber)
+        {
+            var visibleIndexes = GetVisualIndexes(xeno.Comp.VisiblePositions, true);
+            for (var i = 0; i < overlayNumbers - parasiteNumber; i++)
+            {
+                var index = _random.PickAndTake(visibleIndexes);
+                xeno.Comp.VisiblePositions[index] = false;
+            }
+        }
+        else
+        {
+            var invisibleIndexes = GetVisualIndexes(xeno.Comp.VisiblePositions, false);
+            for (var i = 0; i < parasiteNumber - overlayNumbers; i++)
+            {
+                var index = _random.PickAndTake(invisibleIndexes);
+                xeno.Comp.VisiblePositions[index] = true;
+            }
+        }
+
+        Dirty(xeno);
+
+        //Need to clone the array for it to dirty properly
+        _appearance.SetData(xeno, ParasiteOverlayVisuals.States, xeno.Comp.VisiblePositions.Clone());
+    }
+
+    private List<int> GetVisualIndexes(bool[] bools, bool visible)
+    {
+        List<int> visualIndexes = new();
+        for (int i = 0; i < bools.Length; i++)
+        {
+            if (bools[i] == visible)
+                visualIndexes.Add(i);
+        }
+        return visualIndexes;
     }
 
     public EntityUid? TryRemoveGhostParasite(Entity<XenoParasiteThrowerComponent> xeno, out string message)

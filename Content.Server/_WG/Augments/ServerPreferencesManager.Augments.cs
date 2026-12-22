@@ -1,7 +1,6 @@
 using System.Linq;
 using Content.Server._WG.Augments;
 using Content.Shared._WG.Augments;
-using Content.Shared._WG.BioAugments;
 using Content.Shared.Preferences;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -30,34 +29,6 @@ public sealed partial class ServerPreferencesManager
     {
         var sent = profile;
         var hardware = _entityManager.System<WGAugmentSystem>();
-        if (!hardware.TrySettleBio(userId, character, ref profile, stored))
-        {
-            if (stored != null)
-            {
-                profile = profile.WithAugmentsOf(stored).WithBankBalance(stored.BankBalance);
-                if (stored.BioAugments.Length > 0)
-                {
-                    foreach (var trait in profile.TraitPreferences)
-                    {
-                        if (_protos.TryIndex<WGAugmentTraitSlotsPrototype>(trait.Id, out var slots) && slots.Cybernetic)
-                            profile = profile.WithoutTraitPreference(trait, _protos);
-                    }
-                }
-
-                // Keep unrelated edits unless the new anatomy cannot carry the restored loadout.
-                var valid = WGAugmentRules.Validate(profile.Species, profile.Augments, profile.TraitPreferences,
-                    _protos, _wgFactory, profile.Biotype, profile.BodyRig != null);
-                if (stored.BioAugments.Length > 0 && !WGBioOrder.Organic(profile, _protos)
-                    || valid.Count != profile.Augments.Count
-                    || WGAugmentRules.ValidateImplants(profile.Species, valid, profile.AugmentImplants,
-                        profile.TraitPreferences, _protos, _wgFactory, profile.Biotype, profile.BodyRig != null).Count != profile.AugmentImplants.Count)
-                    profile = stored.WithName(profile.Name).WithFlavorText(profile.FlavorText);
-                return true;
-            }
-
-            profile = profile.WithBioAugments("", 0);
-        }
-
         var storedUnlocks = stored?.AugmentUnlocks ?? new();
         var found = stored?.AugmentFound ?? new();
         var owned = WGAugmentRules.Copies(storedUnlocks);
@@ -68,7 +39,6 @@ public sealed partial class ServerPreferencesManager
             : WGAugmentRules.Picked(stored).Where(pick => !picked.Contains(pick)).OrderByDescending(pick => pick.Index).ToList();
         var unlocks = new List<ProtoId<WGAugmentPrototype>>();
         var balance = profile.BankBalance;
-        var held = _entityManager.System<Content.Server._NF.Bank.BankSystem>().ViperHold(userId, character);
         var name = profile.Name;
         var changed = false;
 
@@ -111,7 +81,7 @@ public sealed partial class ServerPreferencesManager
             }
 
             changed = true;
-            if (balance - held < augment.Price)
+            if (balance < augment.Price)
                 return false;
 
             balance -= augment.Price;
@@ -160,8 +130,6 @@ public sealed partial class ServerPreferencesManager
             .WithAugments(choices)
             .WithAugmentImplants(implants);
         return changed
-               || sent.BioOrder.Count != 0
-               || sent.BankedGoo != profile.BankedGoo || sent.BioAugments != profile.BioAugments
                || sentBalance != balance
                || !WGAugmentRules.SameCopies(sent.AugmentUnlocks, profile.AugmentUnlocks)
                || !WGAugmentRules.SameCopies(sent.AugmentFound, profile.AugmentFound);

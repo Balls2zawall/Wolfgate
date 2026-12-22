@@ -16,7 +16,7 @@
     programName: pda-store-program-name
     size: 16
     readonly: true
-    icon: /Textures/_WG/FontAwesome/Solid/store.svg.192dpi.png
+    icon: { sprite: _WG/PdaUi/program_icons.rsi, state: store }
   - type: PdaStoreCartridge
   - type: StaticPrice
     price: 100

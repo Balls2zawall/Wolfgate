@@ -18,12 +18,10 @@ public sealed partial class WGChatTab : Control
         Control.AddOptionCheckBox(CCVars.CoalesceIdenticalMessages, CoalesceIdenticalMessagesCheckBox);
         Control.AddOptionCheckBox(HideTypingCVars.ShowMyTyping, ShowMyTypingCheckBox);
         WgAddChatTextSizeOptions();
-        WgAddChatStyleOptions();
         WgAddChatInputOptions();
         WgAddChatWindowOptions();
         WgAddSpeechBubbleOptions();
         WgAddNotificationOptions();
-        WgAddQuickSignalOptions();
 
         Control.Initialize();
     }

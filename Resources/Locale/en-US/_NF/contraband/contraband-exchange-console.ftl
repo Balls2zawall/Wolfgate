@@ -1,8 +1,7 @@
 
 # Contraband Exchange Console
 contraband-pallet-console-menu-title = Contraband Exchange
-# WOLFGATE: the UN fleet's credit is UNMC; the faction rewrite never calls the TSF the Federation
-contraband-console-menu-points-amount = {$amount} UNMC
+contraband-console-menu-points-amount = {$amount} FMC
 contraband-pallet-menu-no-goods-text = No contraband detected
 contraband-pallet-menu-appraisal-label = Estimated Value:{" "}
 contraband-pallet-menu-count-label = Number of items:{" "}

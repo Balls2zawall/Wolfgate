@@ -129,11 +129,7 @@ public sealed partial class StandingStateSystem : EntitySystem
 
         if (playSound)
         {
-            // WOLFGATE(CharacterSize) START: use the same size response for footsteps and body falls
-            // _audio.PlayPredicted(standingState.DownSound, uid, null);
-            var impact = EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().Footstep(uid, standingState.DownSound.Params);
-            _audio.PlayPredicted(standingState.DownSound, uid, null, impact);
-            // WOLFGATE END
+            _audio.PlayPredicted(standingState.DownSound, uid, null);
         }
 
         _movement.RefreshMovementSpeedModifiers(uid); // WD EDIT

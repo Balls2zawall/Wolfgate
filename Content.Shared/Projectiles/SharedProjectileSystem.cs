@@ -581,11 +581,6 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
     private void OnEmbeddableTermination(Entity<EmbeddedContainerComponent> container, ref EntityTerminatingEvent args)
     {
-        // WOLFGATE(Numob) START: Embedded weapons go away with a terminating map.
-        if (Transform(container).MapUid is not { } map || TerminatingOrDeleted(map))
-            return;
-        // WOLFGATE END
-
         DetachAllEmbedded(container);
     }
 
@@ -610,14 +605,6 @@ public abstract partial class SharedProjectileSystem : EntitySystem
     // Mono
     private void OnTileFriction(Entity<ProjectileComponent> ent, ref TileFrictionEvent args)
     {
-        // WOLFGATE(Weapons) START: an item that is only a projectile once shot, such as bread, drags on the floor unless it is in flight
-        // Weapon outlives the flight, until something un-embeds the item.
-        if (ent.Comp.OnlyCollideWhenShot &&
-            (ent.Comp.Weapon == null || ent.Comp.ProjectileSpent ||
-             TryComp<PhysicsComponent>(ent, out var body) && body.BodyStatus == BodyStatus.OnGround))
-            return;
-        // WOLFGATE END
-
         args.Modifier = ent.Comp.LinearDampening;
     }
 

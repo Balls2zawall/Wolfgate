@@ -244,17 +244,7 @@ public sealed partial class WGCrashScenarioSystem : EntitySystem
         QueueDel(scenario.Station);
     }
 
-    /// <summary>
-    /// Whether a crash start may come down on a world: never one in a pocket behind a rift (Rests), which a survivor
-    /// with no ship and no exotic matter could not leave.
-    /// </summary>
-    public bool CanCrashOn(EntityUid planet)
-    {
-        return !TerminatingOrDeleted(planet)
-               && !(Transform(planet).MapUid is { } system && HasComp<Content.Server._WG.Rests.WGPocketComponent>(system));
-    }
-
-    /// <summary>Finds or builds a random registered planet network that a crash may come down on.</summary>
+    /// <summary>Finds or builds a random registered planet network.</summary>
     private bool TryChoosePlanet(out WGPlanetNetworkComponent network, out string planetName)
     {
         network = default!;
@@ -263,7 +253,7 @@ public sealed partial class WGCrashScenarioSystem : EntitySystem
         _random.Shuffle(planets);
         foreach (var planet in planets)
         {
-            if (!CanCrashOn(planet))
+            if (TerminatingOrDeleted(planet))
                 continue;
             EntityUid networkUid;
             if (planet.Comp.Network is { } existing && TryGetEntity(existing, out var found)

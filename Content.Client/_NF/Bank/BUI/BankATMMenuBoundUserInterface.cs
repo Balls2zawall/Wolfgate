@@ -1,5 +1,4 @@
 using Content.Client._NF.Bank.UI;
-using Content.Client._WG.BioAugments; // WOLFGATE(BioAugments)
 using Content.Shared._NF.Bank.BUI;
 using Content.Shared._NF.Bank.Events;
 using Content.Shared._WG.Savings; // WOLFGATE(Savings)
@@ -17,7 +16,6 @@ public sealed class BankATMMenuBoundUserInterface : BoundUserInterface
         base.Open();
 
         _menu = new BankATMMenu();
-        WGChemicalWithdrawal.Attach(_menu, _menu.ChemicalReserves, SendMessage); // WOLFGATE(BioAugments): withdraw stored chemicals
         _menu.WithdrawRequest += OnWithdraw;
         _menu.DepositRequest += OnDeposit;
         _menu.SavingsTransferRequest += (amount, toSavings) => SendMessage(new WGSavingsTransferMessage(amount, toSavings)); // WOLFGATE(Savings): bank and savings transfers

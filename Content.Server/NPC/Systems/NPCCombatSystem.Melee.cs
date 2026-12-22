@@ -85,11 +85,8 @@ public sealed partial class NPCCombatSystem
             return;
         }
 
-        // WOLFGATE(Numob) START: a numob in weapon reach swings even when its path is stale or blocked.
-        var wgInReach = distance <= weapon.Range && HasComp<Content.Server._WG.Numob.NumobComponent>(uid);
-        // WOLFGATE END
         if (TryComp<NPCSteeringComponent>(uid, out var steering) &&
-            steering.Status == SteeringStatus.NoPath && !wgInReach) // WOLFGATE(Numob)
+            steering.Status == SteeringStatus.NoPath)
         {
             component.Status = CombatStatus.TargetUnreachable;
             return;

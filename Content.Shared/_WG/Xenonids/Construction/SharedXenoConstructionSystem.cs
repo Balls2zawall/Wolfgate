@@ -34,7 +34,6 @@ using Content.Shared.DoAfter;
 using Content.Shared.Doors.Components;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
-using Content.Shared.Ghost;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Content.Shared.Popups;
@@ -473,9 +472,6 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             if (!inRange)
                 return;
 
-            if (_xenoWeeds.BlocksCavernAccess(snapped, xeno.Owner))
-                return;
-
             var cost = upgradeable.Comp.Cost; // WOLFGATE: areas are cut, so no resin density cost
 
             if (!hasBoost && !_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, cost))
@@ -827,9 +823,6 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             return;
 
         var hasBoost = _queenBoostQuery.HasComp(xeno.Owner);
-        if (_xenoWeeds.BlocksCavernAccess(transform.Coordinates, args.User))
-            return;
-
         var plasmaLeft = node.PlasmaCost - node.PlasmaStored;
 
         if (hasBoost)
@@ -929,9 +922,6 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
     private void OnHiveConstructionNodeExamined(Entity<HiveConstructionNodeComponent> node, ref ExaminedEvent args)
     {
-        if (!HasComp<XenoComponent>(args.Examiner) && !HasComp<GhostComponent>(args.Examiner))
-            return;
-
         var plasmaLeft = node.Comp.PlasmaCost - node.Comp.PlasmaStored;
         args.PushMarkup(Loc.GetString("cm-xeno-construction-plasma-left", ("construction", node.Owner), ("plasma", plasmaLeft)));
     }
@@ -1354,9 +1344,6 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         target = target.SnapToGrid(EntityManager, _mapSystem);
         var hasBoost = _queenBoostQuery.HasComp(xeno.Owner);
 
-        if (_xenoWeeds.BlocksCavernAccess(target, popup ? xeno.Owner : null))
-            return false;
-
         if (IsNearVehiclePopup(xeno, target, popup))
             return false;
         if (checkStructureSelected &&
@@ -1741,12 +1728,6 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         if (IsNearVehicle(_transform.ToMapCoordinates(coords)))
         {
             popupType = "rmc-xeno-construction-blocked";
-            return false;
-        }
-
-        if (_xenoWeeds.BlocksCavernAccess(coords, null))
-        {
-            popupType = "wg-xeno-cavern-access";
             return false;
         }
 

@@ -59,7 +59,7 @@ public sealed class WGNarcoticGoodsSystem : EntitySystem
         if (!HasComp<WGNarcoticMarkedComponent>(ent))
             return;
 
-        foreach (var (_, solution) in _solutions.EnumerateSolutions(ent, wgMake: false)) // one left unmade holds no drug
+        foreach (var (_, solution) in _solutions.EnumerateSolutions(ent))
         {
             if (HoldsNarcotics(solution.Comp.Solution))
                 return;
@@ -106,9 +106,8 @@ public sealed class WGNarcoticGoodsSystem : EntitySystem
     public double StreetValue(EntityUid uid)
     {
         var value = 0.0;
-        // A solution is an entity inside its holder; it is counted there, not again on its own. One left unmade holds no
-        // drug (LazySolutions), and making it here would make every solution aboard a ship being appraised.
-        foreach (var (_, solution) in _solutions.EnumerateSolutions(uid, includeSelf: false, wgMake: false))
+        // A solution is an entity inside its holder; it is counted there, not again on its own.
+        foreach (var (_, solution) in _solutions.EnumerateSolutions(uid, includeSelf: false))
         {
             value += StreetValue(solution.Comp.Solution);
         }

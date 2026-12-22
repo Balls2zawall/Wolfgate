@@ -12,7 +12,7 @@ public sealed partial class XenoRegenComponent : Component
     public FixedPoint2 FlatHealing = 0.5;
 
     [DataField, AutoNetworkedField]
-    public FixedPoint2 CritHealMultiplier = 0.2;
+    public FixedPoint2 CritHealMultiplier = 0.33;
 
     [DataField, AutoNetworkedField]
     public FixedPoint2 RestHealMultiplier = 1;
@@ -25,14 +25,6 @@ public sealed partial class XenoRegenComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool HealOffWeeds;
-
-    /// <summary>Time after taking damage before passive healing resumes.</summary>
-    [DataField, AutoNetworkedField]
-    public TimeSpan HealingDelay = TimeSpan.FromSeconds(5);
-
-    /// <summary>Blocks health recovery independently of the plasma tick.</summary>
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
-    public TimeSpan HealAfter;
 
     [DataField, AutoNetworkedField]
     public TimeSpan RegenCooldown = TimeSpan.FromSeconds(1);

@@ -11,7 +11,6 @@ using Robust.Shared.Placement;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
-using EnginePlacementSystem = Robust.Server.Placement.PlacementSystem;
 
 namespace Content.Server._WG.MappingTools;
 
@@ -34,10 +33,9 @@ public sealed partial class MappingToolsSystem
     private readonly Dictionary<ICommonSession, History> _histories = new();
 
     /// <summary>
-    /// Tile changes by grid and cell since the last update or tile placement request, claimed by the
-    /// <see cref="PlacementTileEvent"/> the engine raises right after its own.
+    /// The last tile change seen, claimed by the <see cref="PlacementTileEvent"/> the engine raises right after it.
     /// </summary>
-    private readonly Dictionary<(EntityUid Grid, Vector2i Indices), MappingTileChange> _tileChanges = new();
+    private MappingTileChange? _lastTileChange;
 
     private readonly List<PendingDecal> _pendingDecals = new();
 
@@ -49,7 +47,6 @@ public sealed partial class MappingToolsSystem
     private void InitializeHistory()
     {
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
-        SubscribeNetworkEvent<RequestPlaceTilesEvent>(OnPlaceTilesRequest, before: [typeof(EnginePlacementSystem)]);
         SubscribeLocalEvent<PlacementTileEvent>(OnPlacementTile);
         SubscribeLocalEvent<PlacementEntityEvent>(OnPlacementEntity);
         SubscribeNetworkEvent<RequestDecalPlacementEvent>(OnDecalPlacement, before: [typeof(DecalSystem)]);
@@ -69,7 +66,7 @@ public sealed partial class MappingToolsSystem
     {
         base.Update(frameTime);
 
-        _tileChanges.Clear();
+        _lastTileChange = null;
 
         foreach (var pending in _pendingDecals)
         {
@@ -348,42 +345,33 @@ public sealed partial class MappingToolsSystem
         if (_applying || ev.Changes.Length == 0)
             return;
 
-        foreach (var change in ev.Changes)
-        {
-            var key = (ev.Entity.Owner, change.GridIndices);
-            var old = _tileChanges.TryGetValue(key, out var earlier) ? earlier.Old : change.OldTile;
-            _tileChanges[key] = new MappingTileChange(ev.Entity, change.GridIndices, old, change.NewTile);
-        }
-    }
-
-    /// <summary>
-    /// Forgets earlier tile changes, so undoing this placement restores the tiles it replaced and not older ones.
-    /// </summary>
-    private void OnPlaceTilesRequest(RequestPlaceTilesEvent ev, EntitySessionEventArgs args)
-    {
-        _tileChanges.Clear();
+        var change = ev.Changes[^1];
+        _lastTileChange = new MappingTileChange(ev.Entity, change.GridIndices, change.OldTile, change.NewTile);
     }
 
     private void OnPlacementTile(PlacementTileEvent ev)
     {
-        if (!_players.TryGetSessionById(ev.PlacerNetUserId, out var session))
-        {
-            _tileChanges.Clear();
+        if (_lastTileChange is not { } change || change.New.TypeId != ev.TileType)
             return;
-        }
 
-        // The engine lists every cell it was asked to set, changed or not; only the changes it made are recorded.
+        _lastTileChange = null;
+
+        // The engine raises the event for a tile that didn't change too, so the last change may be someone else's.
+        var coords = ev.Coordinates;
+        if (!coords.IsValid(EntityManager) || !TryComp(change.Grid, out MapGridComponent? changed))
+            return;
+
+        var placedOn = HasComp<MapGridComponent>(coords.EntityId)
+            ? coords.EntityId
+            : _map.TryFindGridAt(_transform.ToMapCoordinates(coords), out var found, out _) ? found : EntityUid.Invalid;
+        if (placedOn != change.Grid || _map.TileIndicesFor(change.Grid, changed, coords) != change.Indices)
+            return;
+
+        if (!_players.TryGetSessionById(ev.PlacerNetUserId, out var session))
+            return;
+
         var edit = new MappingEdit("wg-mapping-tools-edit-tile");
-        foreach (var (grid, _, indices) in ev.Grids)
-        {
-            foreach (var index in indices)
-            {
-                if (_tileChanges.Remove((grid, index), out var change) && change.New.TypeId == ev.Tile.TypeId)
-                    edit.Tiles.Add(change);
-            }
-        }
-
-        _tileChanges.Clear();
+        edit.Tiles.Add(change);
         RecordPlacement(session, edit);
     }
 
@@ -392,27 +380,24 @@ public sealed partial class MappingToolsSystem
         if (!_players.TryGetSessionById(ev.PlacerNetUserId, out var session) || !CanUse(session))
             return;
 
-        var create = ev.PlacementEventAction == PlacementEventAction.Create;
-        var edit = new MappingEdit(create ? "wg-mapping-tools-edit-place" : "wg-mapping-tools-edit-erase");
-        foreach (var (uid, _) in ev.Entities)
+        var uid = ev.EditedEntity;
+        var parent = Transform(uid).ParentUid;
+        if (!IsSelectable(uid) || !HasComp<MapGridComponent>(parent) && !HasComp<MapComponent>(parent))
+            return;
+
+        var group = new MappingEntityGroup();
+        group.Roots.Add(new MappingGroupRoot(GetRef(uid), -1, PoseOf(uid)));
+
+        MappingEdit edit;
+        if (ev.PlacementEventAction == PlacementEventAction.Create)
         {
-            if (TerminatingOrDeleted(uid))
-                continue;
-
-            var parent = Transform(uid).ParentUid;
-            if (!IsSelectable(uid) || !HasComp<MapGridComponent>(parent) && !HasComp<MapComponent>(parent))
-                continue;
-
-            var group = new MappingEntityGroup();
-            group.Roots.Add(new MappingGroupRoot(GetRef(uid), -1, PoseOf(uid)));
-
-            if (create)
-            {
-                edit.Created.Add(group);
-                continue;
-            }
-
-            // Raised just before the engine deletes them.
+            edit = new MappingEdit("wg-mapping-tools-edit-place");
+            edit.Created.Add(group);
+        }
+        else
+        {
+            // Raised just before the engine deletes it.
+            edit = new MappingEdit("wg-mapping-tools-edit-erase");
             SaveGroup(group, [uid]);
             edit.Deleted.Add(group);
         }
@@ -480,7 +465,7 @@ public sealed partial class MappingToolsSystem
         _histories.Clear();
         _clipboards.Clear();
         _refs.Clear();
-        _tileChanges.Clear();
+        _lastTileChange = null;
         _pendingDecals.Clear();
     }
 }

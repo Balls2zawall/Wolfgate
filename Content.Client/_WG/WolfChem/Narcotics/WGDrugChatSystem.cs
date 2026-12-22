@@ -1,7 +1,6 @@
 using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
-using Content.Shared._WG.ChatFormatting;
 using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared.Chat;
 using Robust.Client.Player;
@@ -41,13 +40,11 @@ public sealed class WGDrugChatSystem : EntitySystem
         if ((msg.Channel & Distorted) == 0 || string.IsNullOrEmpty(msg.Message))
             return;
 
-        // A line seen through a high shows the high's colours, not the speaker's.
-        var wrapped = WGChatStyleWire.Strip(msg.WrappedMessage);
-        var start = wrapped.LastIndexOf(msg.Message, StringComparison.Ordinal);
+        var start = msg.WrappedMessage.LastIndexOf(msg.Message, StringComparison.Ordinal);
         if (start < 0 || DistortMarkup(msg.Message, msg.WrappedMessage.GetHashCode()) is not { } body)
             return;
 
-        msg.WrappedMessage = wrapped.Remove(start, msg.Message.Length).Insert(start, body);
+        msg.WrappedMessage = msg.WrappedMessage.Remove(start, msg.Message.Length).Insert(start, body);
     }
 
     /// <summary>

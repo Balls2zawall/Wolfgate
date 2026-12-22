@@ -2,7 +2,6 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.Detection;
 using Content.Server._Mono.FireControl;
-using Content.Server._WG.ShipCombat;
 using Content.Server._WG.ShipShields;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Crescent.ShipShields;
@@ -20,7 +19,6 @@ namespace Content.Server._Crescent.ShipShields;
 public sealed partial class ShipShieldsSystem
 {
     [Dependency] private SharedPopupSystem _wgShieldPopup = default!;
-    [Dependency] private WGPlanetFireSystem _wgPlanetFire = default!;
     [Dependency] private SharedUserInterfaceSystem _wgShieldUi = default!;
 
     /// <summary>Lowest share of thrust or turning a raised field can leave a ship.</summary>
@@ -150,8 +148,7 @@ public sealed partial class ShipShieldsSystem
     {
         if (args.Cancelled || Transform(gun).GridUid is not { } grid)
             return;
-        if (_wgPlanetFire.Restricted(gun) || IsWolfgateShipVenting(grid) ||
-            GetWolfgateGunLockSeconds(grid) > 0 || IsWolfgateShipHeatHeld(grid) ||
+        if (IsWolfgateShipVenting(grid) || GetWolfgateGunLockSeconds(grid) > 0 || IsWolfgateShipHeatHeld(grid) ||
             HasComp<WGShipShieldHardenedComponent>(grid) ||
             _wgNpcHulls.ContainsKey(grid) && WantsWolfgateNpcHoldFire(grid))
             args.Cancelled = true;

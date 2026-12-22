@@ -57,7 +57,6 @@
     - GlowstickYellow
     - OreBag
     - ConstructionBag # Mono
-    - WGComponentBag # WOLFGATE(TradeGoods): printed beside the construction bag (#33)
     - MaterialBoxFlatpack # Mono
     - OreBoxFlatpack # Mono
     - ScrapBoxFlatpack # Mono

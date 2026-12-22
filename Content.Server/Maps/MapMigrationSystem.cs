@@ -27,7 +27,6 @@ public sealed partial class MapMigrationSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<BeforeEntityReadEvent>(OnBeforeReadEvent);
-        SubscribeLocalEvent<PrototypesReloadedEventArgs>(WGForgetMigrations); // WOLFGATE(Performance): a prototype reload reads the files again
 
 #if DEBUG
         if (!TryReadFiles(out var mappings)) // Frontier: TryReadFile<TryReadFiles
@@ -88,10 +87,7 @@ public sealed partial class MapMigrationSystem : EntitySystem
 
     private void OnBeforeReadEvent(BeforeEntityReadEvent ev)
     {
-        // WOLFGATE(Performance) START: the files are parsed once instead of on every grid load
-        // if (!TryReadFiles(out var mappings))
-        if (!WGTryGetMigrations(out var mappings))
-        // WOLFGATE END
+        if (!TryReadFiles(out var mappings))
             return;
 
         // Delta-V: apply a set of mappings

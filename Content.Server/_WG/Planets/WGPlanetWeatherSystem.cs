@@ -39,9 +39,6 @@ public sealed partial class WGPlanetWeatherSystem : EntitySystem
             var clearScale = GetSeason(comp, profile, _timing.CurTime)?.ClearScale ?? 1f;
             comp.NextChange = _timing.CurTime + TimeSpan.FromSeconds(
                 _random.NextFloat(profile.ClearMinSeconds, profile.ClearMaxSeconds) * clearScale);
-            // Where it never clears, the first storm is already falling.
-            if (profile.Perpetual)
-                comp.NextChange = _timing.CurTime;
             PublishNetwork(Comp<WGPlanetNetworkComponent>(network), comp, profile);
             return;
         }
@@ -61,7 +58,7 @@ public sealed partial class WGPlanetWeatherSystem : EntitySystem
             if (state.AdminHeld && _timing.CurTime >= state.NextChange)
                 state.AdminHeld = false;
             // An admin's weather holds even while the cycle is off, until its time is up.
-            if (!_cfg.GetCVar(PlanetCVars.PlanetWeather) && !state.AdminHeld && !profile.Perpetual)
+            if (!_cfg.GetCVar(PlanetCVars.PlanetWeather) && !state.AdminHeld)
             {
                 // Held clear: anything already falling stops, and nothing new is scheduled.
                 state.Current = null;

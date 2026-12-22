@@ -140,8 +140,7 @@ public sealed class PlanetWeatherTest
         {
             var proto = pair.Server.ResolveDependency<IPrototypeManager>();
             var profiles = proto.EnumeratePrototypes<WGPlanetWeatherPrototype>().ToList();
-            // The sector's six worlds, checked by name below; the pockets' worlds (Rests module) have profiles as well.
-            Assert.That(profiles.Count, Is.GreaterThanOrEqualTo(6));
+            Assert.That(profiles.Count, Is.EqualTo(6));
             var tiles = pair.Server.ResolveDependency<ITileDefinitionManager>();
             foreach (var id in new[] { "FloorPlanetGrass", "FloorBasalt", "FloorDesertPlanet", "FloorChromite", "FloorSnow", "WGFloorFlesh" })
                 Assert.That(((ContentTileDefinition) tiles[id]).Weather, Is.True, $"{id} would hide outdoor weather.");

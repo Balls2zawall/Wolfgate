@@ -74,9 +74,10 @@ public sealed partial class WGMappingClientSystem
     private void UpdateTilePlacement()
     {
         if (_placement.CurrentPermission is { IsTile: true } &&
-            _placement.CurrentMode is AlignTileAny)
+            _placement.CurrentMode is AlignTileAny &&
+            _placement is PlacementManager manager)
         {
-            _placement.CurrentMode = new WGAlignWorldTile(_placement);
+            _placement.CurrentMode = new WGAlignWorldTile(manager);
         }
     }
 }

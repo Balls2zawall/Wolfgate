@@ -191,13 +191,6 @@ public sealed class ContractRoadSweepTest
         var ground = layers[0];
         EntityUid tug = default;
 
-        // A bend can put consecutive points within one another's radius. Move on before the next two-second check.
-        async Task WaitForPoint(WGContract contract, int index)
-        {
-            for (var ticks = 0; ticks < 150 && !contract.Logged.Contains(index); ticks += 5)
-                await pair.RunTicksSync(5);
-        }
-
         // Puts the holder on the world's ground at a point, on foot.
         void Walk(MapCoordinates point)
         {
@@ -264,7 +257,7 @@ public sealed class ContractRoadSweepTest
 
                 Walk(sweep.Points[0]);
             });
-            await WaitForPoint(sweep, 0);
+            await pair.RunTicksSync(150);
 
             // Walked to the first; the waypoint moves on. Driven to the second.
             await server.WaitAssertion(() =>
@@ -275,7 +268,7 @@ public sealed class ContractRoadSweepTest
                     "The waypoint did not move on to the next point.");
                 Drive(sweep.Points[1]);
             });
-            await WaitForPoint(sweep, 1);
+            await pair.RunTicksSync(150);
 
             // Walked to the last, which completes it and lets the ground go.
             await server.WaitAssertion(() =>
@@ -300,7 +293,7 @@ public sealed class ContractRoadSweepTest
                 ambush = Take(contracts, mob, board, "WGContractRoadSweepTestAmbush");
                 Walk(ambush.Points[0]);
             });
-            await WaitForPoint(ambush, 0);
+            await pair.RunTicksSync(150);
             await server.WaitAssertion(() =>
             {
                 Assert.That(ambush.Logged, Is.EquivalentTo(new[] { 0 }));
@@ -318,7 +311,7 @@ public sealed class ContractRoadSweepTest
 
                 Drive(ambush.Points[1]);
             });
-            await WaitForPoint(ambush, 1);
+            await pair.RunTicksSync(150);
             await server.WaitAssertion(() =>
             {
                 Assert.That(ambush.Logged, Is.EquivalentTo(new[] { 0, 1 }));
@@ -344,7 +337,7 @@ public sealed class ContractRoadSweepTest
                 cache = Take(contracts, mob, board, "WGContractRoadSweepTestCache");
                 Walk(cache.Points[0]);
             });
-            await WaitForPoint(cache, 0);
+            await pair.RunTicksSync(150);
             EntityUid crate = default;
             await server.WaitAssertion(() =>
             {

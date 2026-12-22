@@ -495,7 +495,6 @@ public sealed partial class PathfindingSystem
 
                 var tile = _maps.GetTileRef(grid.Owner, grid.Comp, tilePos);
                 var flags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
-                var wgHazard = wgTiles != null ? WgChunkHazard(x, y) : WgHazardTile(grid, tilePos); // WOLFGATE(Numob): anchored hazards such as lava
                 // var isBorder = x < 0 || y < 0 || x == ChunkSize - 1 || y == ChunkSize - 1;
 
                 tileEntities.Clear();
@@ -558,7 +557,7 @@ public sealed partial class PathfindingSystem
                         var collisionMask = 0x0;
                         var collisionLayer = 0x0;
                         var damage = 0f;
-                        // WOLFGATE(Numob): whether only loose crates block this point
+                        // WOLFGATE(NpcCrew): whether only loose crates block this point
                         var movable = (bool?) null;
                         // WOLFGATE(NpcNav): door, access and climb flags belong to the points an entity covers, not every later point in the tile
                         flags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
@@ -627,7 +626,7 @@ public sealed partial class PathfindingSystem
                             if (!colliding)
                                 continue;
 
-                            // WOLFGATE(Numob): one solid thing that is not a loose crate rules out shoving
+                            // WOLFGATE(NpcCrew): one solid thing that is not a loose crate rules out shoving
                             movable = (movable ?? true) && IsShovable(ent, xform);
 
                             if (_accessQuery.HasComponent(ent))
@@ -639,12 +638,6 @@ public sealed partial class PathfindingSystem
                             {
                                 flags |= PathfindingBreadcrumbFlag.Door;
                             }
-
-                            // WOLFGATE(Numob) START: a blast door shut is no way through for anyone
-                            if (_doorQuery.TryGetComponent(ent, out var wgDoor) && !wgDoor.BumpOpen && !wgDoor.ClickOpen
-                                && !wgDoor.CanPry)
-                                flags |= PathfindingBreadcrumbFlag.Sealed;
-                            // WOLFGATE END
 
                             if (_climbableQuery.HasComponent(ent))
                             {
@@ -665,17 +658,14 @@ public sealed partial class PathfindingSystem
                         }
                         */
 
-                        // WOLFGATE(Numob) START: mark points held only by loose crates; flags carry over between points, this must not
+                        // WOLFGATE(NpcCrew) START: mark points held only by loose crates; flags carry over between points, this must not
                         var pointFlags = movable == true ? flags | PathfindingBreadcrumbFlag.Movable : flags;
                         // WOLFGATE END
-                        // WOLFGATE(Numob): a hazard tile keeps its flag on every point, for opt-in routes
-                        if (wgHazard)
-                            pointFlags |= PathfindingBreadcrumbFlag.Hazard;
 
                         var crumb = new PathfindingBreadcrumb()
                         {
                             Coordinates = new Vector2i(xOffset, yOffset),
-                            // WOLFGATE(Numob): per-point flags
+                            // WOLFGATE(NpcCrew): per-point flags
                             // Data = new PathfindingData(flags, collisionLayer, collisionMask, damage),
                             Data = new PathfindingData(pointFlags, collisionLayer, collisionMask, damage),
                         };

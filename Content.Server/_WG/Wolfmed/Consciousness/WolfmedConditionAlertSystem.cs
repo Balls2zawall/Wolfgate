@@ -64,12 +64,10 @@ public sealed partial class WolfmedConditionAlertSystem : EntitySystem
         if (_limbChecks.Count == 0)
             return;
 
-        foreach (var body in _limbChecks.ToArray())
-        {
-            _limbChecks.Remove(body);
-            _consciousness.Refresh(body);
+        foreach (var body in _limbChecks)
             CheckLimbPenalties(body);
-        }
+
+        _limbChecks.Clear();
     }
 
     /// <summary>Hands the body's health alerts to this system. Called from the wound host's startup.</summary>
@@ -164,7 +162,7 @@ public sealed partial class WolfmedConditionAlertSystem : EntitySystem
 
     private void ShowHealth(EntityUid body, ProtoId<AlertPrototype> alert, AlertPrototype prototype)
     {
-        var level = 1f - (CompOrNull<WolfmedConsciousnessComponent>(body)?.Reading.Reserve ?? 100) / 100f;
+        var level = CompOrNull<WolfmedConsciousnessComponent>(body)?.DownLevel ?? 0f;
         // Numb: the doll reads healthy, as the trait promises.
         if (HasComp<PainNumbnessComponent>(body))
             level = 0f;

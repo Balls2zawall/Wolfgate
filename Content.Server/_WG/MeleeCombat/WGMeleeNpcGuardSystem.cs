@@ -73,7 +73,7 @@ public sealed partial class WGMeleeNpcGuardSystem : EntitySystem
             return;
 
         ent.Comp.NpcLightHits = 0;
-        Guard(ent, args.User, now + LightGuardTime, false);
+        Guard(ent, args.User, now + LightGuardTime);
     }
 
     private bool IsNpc(EntityUid uid)
@@ -88,13 +88,8 @@ public sealed partial class WGMeleeNpcGuardSystem : EntitySystem
     }
 
     /// <summary>Turns an NPC to face its attacker and raises a reflex guard until <paramref name="until"/>.</summary>
-    private void Guard(Entity<WGMeleeCombatantComponent> npc, EntityUid attacker, TimeSpan until, bool heavy)
+    private void Guard(Entity<WGMeleeCombatantComponent> npc, EntityUid attacker, TimeSpan until)
     {
-        var attempt = new WGNpcGuardAttemptEvent(attacker, heavy);
-        RaiseLocalEvent(npc, ref attempt);
-        if (attempt.Cancelled)
-            return;
-
         var toward = _transform.GetWorldPosition(attacker) - _transform.GetWorldPosition(npc);
         if (toward.LengthSquared() > 1e-6f)
             _transform.SetWorldRotation(npc, toward.ToWorldAngle());
@@ -148,7 +143,7 @@ public sealed partial class WGMeleeNpcGuardSystem : EntitySystem
                     !_combat.Faces(npc, attacker, VisionArc))
                     continue;
 
-                Guard(npc, attacker, winding.WindupEnd + Linger, true);
+                Guard(npc, attacker, winding.WindupEnd + Linger);
             }
         }
     }

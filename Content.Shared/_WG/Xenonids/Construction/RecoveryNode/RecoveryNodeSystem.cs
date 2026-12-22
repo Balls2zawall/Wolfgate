@@ -7,8 +7,6 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.DoAfter;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Examine;
-using Content.Shared.Ghost;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Robust.Shared.Network;
@@ -45,7 +43,6 @@ public sealed partial class RecoveryNodeSystem : EntitySystem
 
         SubscribeLocalEvent<RecoveryNodeComponent, RecoveryNodeRecoverDoAfterEvent>(OnRecoveryDoAfter);
 
-        SubscribeLocalEvent<RecoveryNodeComponent, ExaminedEvent>(OnExamined);
     }
 
     public override void Update(float frameTime)
@@ -128,11 +125,5 @@ public sealed partial class RecoveryNodeSystem : EntitySystem
             damage = _rmcDamageable.DistributeDamageCached(target, BurnGroup, leftover, damage);
 
         _damageable.TryChangeDamage(target, -damage, true);
-    }
-
-    private void OnExamined(Entity<RecoveryNodeComponent> node, ref ExaminedEvent args)
-    {
-        if (HasComp<XenoComponent>(args.Examiner) || HasComp<GhostComponent>(args.Examiner))
-            args.PushMarkup(Loc.GetString("rmc-xeno-construction-recovery-node-xeno-examine", ("type", "Health")));
     }
 }

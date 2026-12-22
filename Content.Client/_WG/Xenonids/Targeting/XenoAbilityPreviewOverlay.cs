@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
-using Content.Shared._WG.Xenonids.Leap;
-using Content.Shared._WG.Xenonids.Charge;
 using Content.Client.Gameplay;
 using Content.Client.UserInterface.Systems.Actions;
 using Content.Shared._WG.RMCCore.Line;
@@ -88,8 +86,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly EntityQuery<XenoWeedsComponent> _weedsQ;
     private readonly EntityQuery<XenoAbductComponent> _abductQ;
     private readonly EntityQuery<XenoPierceComponent> _pierceQ;
-    private readonly EntityQuery<XenoLeapComponent> _leapQ;
-    private readonly EntityQuery<XenoChargeComponent> _chargeQ;
     private readonly EntityQuery<TransformComponent> _xformQ;
 
     public XenoAbilityPreviewOverlay(IEntityManager ents)
@@ -120,8 +116,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _weedsQ = ents.GetEntityQuery<XenoWeedsComponent>();
         _abductQ = ents.GetEntityQuery<XenoAbductComponent>();
         _pierceQ = ents.GetEntityQuery<XenoPierceComponent>();
-        _leapQ = ents.GetEntityQuery<XenoLeapComponent>();
-        _chargeQ = ents.GetEntityQuery<XenoChargeComponent>();
         _xformQ = ents.GetEntityQuery<TransformComponent>();
     }
 
@@ -180,13 +174,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
         switch (actionEvent)
         {
-            case XenoChargeActionEvent when _chargeQ.TryComp(player.Value, out var charge):
-                args.WorldHandle.DrawCircle(originMap.Position, charge.Range, Color.CornflowerBlue.WithAlpha(OutlineAlpha), false);
-                break;
-            case XenoLeapActionEvent when _leapQ.TryComp(player.Value, out var leap):
-                var leapRange = leap.Range;
-                args.WorldHandle.DrawCircle(originMap.Position, leapRange.Float(), Color.Orange.WithAlpha(OutlineAlpha), false);
-                break;
             case XenoSprayAcidActionEvent:
                 if (!_sprayQ.TryComp(player.Value, out var spray))
                     return;

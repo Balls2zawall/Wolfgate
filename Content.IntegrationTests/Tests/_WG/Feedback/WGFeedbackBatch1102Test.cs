@@ -6,7 +6,7 @@ using Content.Server.Kitchen.Components;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.Systems;
 using Content.Server.Power.Components;
-using Content.Server._WG.Numob;
+using Content.Server._WG.NpcCrew.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Emag.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -140,7 +140,7 @@ public sealed partial class WGFeedbackBatch1102Test
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>Report 379: mobs fire semi-automatics at their MobAim pace, and leave automatic fire and other NPCs alone.</summary>
+    /// <summary>Report 379: crew fire semi-automatics at a person's pace, and leave automatic fire and other NPCs alone.</summary>
     [Test]
     public async Task CrewPaceSemiAutomaticFire()
     {
@@ -153,20 +153,20 @@ public sealed partial class WGFeedbackBatch1102Test
         {
             var system = entMan.System<NPCCombatSystem>();
             var crew = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            entMan.AddComponent<MobAimComponent>(crew).SemiAutoInterval = 0.5f;
+            entMan.AddComponent<WGCrewComponent>(crew);
             var other = entMan.SpawnEntity("MobHuman", map.GridCoords);
             var gun = entMan.GetComponent<GunComponent>(entMan.SpawnEntity("WeaponPistolMk58", map.GridCoords));
             var combat = new NPCRangedCombatComponent();
 
-            system.PaceMobFire(other, gun, combat);
+            system.PaceCrewFire(other, gun, combat);
             Assert.That(combat.ShootAccumulator, Is.Zero, "other NPCs aren't paced");
 
-            system.PaceMobFire(crew, gun, combat);
-            Assert.That(combat.ShootDelay - combat.ShootAccumulator, Is.EqualTo(0.5f));
+            system.PaceCrewFire(crew, gun, combat);
+            Assert.That(combat.ShootDelay - combat.ShootAccumulator, Is.EqualTo(NPCCombatSystem.CrewSemiAutoInterval));
 
             combat.ShootAccumulator = 0f;
             gun.SelectedMode = SelectiveFire.FullAuto;
-            system.PaceMobFire(crew, gun, combat);
+            system.PaceCrewFire(crew, gun, combat);
             Assert.That(combat.ShootAccumulator, Is.Zero, "automatic fire keeps its rate");
         });
 

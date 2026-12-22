@@ -1,14 +1,11 @@
 using System.Numerics;
-using Content.Server.DoAfter;
 using Content.Shared._WG.Xenonids;
 using Content.Shared._WG.Xenonids.Announce;
-using Content.Shared._WG.Xenonids.Construction.EggMorpher;
 using Content.Shared._WG.Xenonids.Egg;
 using Content.Shared._WG.Xenonids.Egg.EggRetriever;
 using Content.Shared._WG.Xenonids.Evolution;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.Plasma;
-using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs;
@@ -32,7 +29,6 @@ public sealed partial class XenoEggRetrieverSystem : SharedXenoEggRetrieverSyste
     [Dependency] private SharedXenoAnnounceSystem _announce = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private XenoPlasmaSystem _plasma = default!;
-    [Dependency] private DoAfterSystem _doafter = default!;
 
     public override void Initialize()
     {
@@ -59,28 +55,12 @@ public sealed partial class XenoEggRetrieverSystem : SharedXenoEggRetrieverSyste
         // If none of the entities on the selected, in-range tile are eggs, try to pull an egg out of inventory
         if (_interact.InRangeUnobstructed(eggRetriever, target))
         {
-            var clickedEntities = _lookup.GetEntitiesInRange(target, 0.5f, LookupFlags.Approximate | LookupFlags.Uncontained);
+            var clickedEntities = _lookup.GetEntitiesIntersecting(target);
             var tileHasEggs = false;
 
-            foreach (var possibleEggOrMorpher in clickedEntities)
+            foreach (var possibleEgg in clickedEntities)
             {
-                if (TryComp<EggMorpherComponent>(possibleEggOrMorpher, out var morpher) && _hive.FromSameHive(eggRetriever.Owner, possibleEggOrMorpher))
-                {
-                    if (eggRetriever.Comp.CurEggs <= 0 || morpher.CurParasites >= morpher.MaxParasites)
-                        continue;
-
-                    var ev = new EggMorpherFillDoafterEvent();
-                    var doAfter = new DoAfterArgs(EntityManager, eggRetriever, eggRetriever.Comp.InsertEggsDoafter, ev, possibleEggOrMorpher)
-                    {
-                        BreakOnMove = true,
-                    };
-
-                    _popup.PopupEntity(Loc.GetString("rmc-xeno-retrieve-egg-fill", ("morpher", possibleEggOrMorpher)), eggRetriever, PopupType.Medium);
-                    _doafter.TryStartDoAfter(doAfter);
-                    return;
-                }
-
-                if (!TryComp<XenoEggComponent>(possibleEggOrMorpher, out var egg) ||
+                if (!TryComp<XenoEggComponent>(possibleEgg, out var egg) ||
                     egg.State != XenoEggState.Item)
                     continue;
 
@@ -92,7 +72,7 @@ public sealed partial class XenoEggRetrieverSystem : SharedXenoEggRetrieverSyste
                     return;
                 }
 
-                AddEgg(possibleEggOrMorpher, eggRetriever);
+                AddEgg(possibleEgg, eggRetriever);
             }
 
             if (tileHasEggs)

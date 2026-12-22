@@ -43,11 +43,6 @@ public sealed partial class FloorTileSystem : EntitySystem
 
     private static readonly Vector2 CheckRange = new(1f, 1f);
 
-    // WOLFGATE START: the plating a floor is laid on, and its damaged look-alike, which no floor names as its base
-    private const string WgPlating = "Plating";
-    private const string WgDamagedPlating = "PlatingDamaged";
-    // WOLFGATE END
-
     /// <summary>
     ///     A recycled hashset used to check for walls when trying to place tiles on turfs.
     /// </summary>
@@ -205,9 +200,7 @@ public sealed partial class FloorTileSystem : EntitySystem
 
     public bool HasBaseTurf(ContentTileDefinition tileDef, string baseTurf)
     {
-        return tileDef.BaseTurf == baseTurf
-            || tileDef.WgAlsoOnTurf == baseTurf // WOLFGATE: some floors go on a second tile too
-            || baseTurf == WgDamagedPlating && tileDef.BaseTurf == WgPlating; // WOLFGATE: a floor goes on damaged plating as on sound plating
+        return tileDef.BaseTurf == baseTurf;
     }
 
     private void PlaceAt(EntityUid user, EntityUid gridUid, MapGridComponent mapGrid, EntityCoordinates location,

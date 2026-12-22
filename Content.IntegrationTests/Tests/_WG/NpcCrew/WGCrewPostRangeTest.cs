@@ -47,7 +47,8 @@ public sealed class WGCrewPostRangeTest
 
             // A post two tiles off: past the arrival range, inside the leave range. He must still walk there.
             var post = new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 0.5f));
-            crewSystem.SetPost((crewman, crew), post);
+            crew.Post = post;
+            crewSystem.SetPost(crewman, crew, htn, post);
             Assert.That(crew.PostReached, Is.False);
             Assert.That(LeaveRange(), Is.EqualTo(crew.PostRange), "Until he arrives, the arrival range decides.");
             crewSystem.MarkPostReached(crewman, crew, htn, xform);
@@ -67,7 +68,7 @@ public sealed class WGCrewPostRangeTest
             Assert.That(LeaveRange(), Is.EqualTo(crew.PostLeaveRange));
 
             // A new patrol point starts over with the arrival range.
-            crewSystem.SetPatrolPoint(crewman, crew, htn, new EntityCoordinates(map.Grid.Owner, new Vector2(4.5f, 0.5f)));
+            crewSystem.SetPost(crewman, crew, htn, new EntityCoordinates(map.Grid.Owner, new Vector2(4.5f, 0.5f)));
             Assert.That(crew.PostReached, Is.False);
             Assert.That(LeaveRange(), Is.EqualTo(crew.PostRange));
         });

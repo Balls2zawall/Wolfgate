@@ -83,9 +83,7 @@ namespace Content.Client.RoundEnd
             if (!string.IsNullOrEmpty(roundEnd))
             {
                 var roundEndLabel = new RichTextLabel();
-                // WOLFGATE(Companies): one bad tag in this text threw and lost the whole window
-                // roundEndLabel.SetMarkup(roundEnd);
-                roundEndLabel.SetMarkupPermissive(roundEnd);
+                roundEndLabel.SetMarkup(roundEnd);
                 roundEndSummaryContainer.AddChild(roundEndLabel);
             }
 

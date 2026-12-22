@@ -184,7 +184,6 @@
   - type: BatteryDrinker
   - type: EncryptionKeyHolder
     keySlots: 8 # Mono
-    wgBuiltInChannels: [ Traffic ] # WOLFGATE(BuiltInRadio): synthetics have shortband
     examineWhileLocked: false
     keysExtractionMethod: Cutting
     keysUnlocked: false

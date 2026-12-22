@@ -13,7 +13,7 @@ public sealed partial class RCDConstructionGhostSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private RCDSystem _rcdSystem = default!;
-    [Dependency] private PlacementSystem _placementManager = default!; // WOLFGATE(EngineCompat): engine v299 replaced IPlacementManager with PlacementSystem
+    [Dependency] private IPlacementManager _placementManager = default!;
 
     private string _placementMode = typeof(AlignRCDConstruction).Name;
     private Direction _placementDirection = default;

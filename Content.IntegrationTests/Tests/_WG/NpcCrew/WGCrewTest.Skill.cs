@@ -5,7 +5,6 @@ using System.Numerics;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
-using Content.Server._WG.Numob;
 using Content.Shared._WG.NpcCrew;
 using Robust.Shared.GameObjects;
 
@@ -13,41 +12,15 @@ namespace Content.IntegrationTests.Tests._WG.NpcCrew;
 
 public sealed partial class WGCrewTest
 {
-    /// <summary>Sets a crewman's skill and reapplies his numob traits, as the crew's spawners do.</summary>
-    private void SetSkill(EntityUid member, WGCrewSkill skill)
-    {
-        SEntMan.GetComponent<WGCrewComponent>(member).Skill = skill;
-        Server.System<NumobSystem>().ReapplyTraits(member);
-    }
-
-    /// <summary>The component of a type that a skill level's numob trait sets.</summary>
-    private T SkillTrait<T>(WGCrewSkill skill) where T : IComponent
-    {
-        var trait = ProtoMan.Index(WGCrewSkills.Of(skill).Trait);
-        var name = Server.ResolveDependency<IComponentFactory>().GetComponentName(typeof(T));
-        return (T) trait.Components[name].Component;
-    }
-
-    /// <summary>
-    /// Each skill level is no worse than the one below it, its numob trait is a tuning, and a mission's skill reaches
-    /// every crewman, numob's values with it.
-    /// </summary>
+    /// <summary>Each skill level is no worse than the one below it, and a mission's skill reaches every crewman.</summary>
     [Test]
     public async Task CrewSkillScalesAndReachesTheCrew()
     {
-        var skills = Enum.GetValues<WGCrewSkill>();
-        var levels = skills.Select(WGCrewSkills.Of).ToArray();
-        foreach (var level in levels)
-            Assert.That(ProtoMan.Index(level.Trait).Layer, Is.EqualTo(MobTraitLayer.Tuning));
-
+        var levels = Enum.GetValues<WGCrewSkill>().Select(WGCrewSkills.Of).ToArray();
         for (var i = 1; i < levels.Length; i++)
         {
-            Assert.That(SkillTrait<MobAimComponent>(skills[i]).MissStart,
-                Is.LessThanOrEqualTo(SkillTrait<MobAimComponent>(skills[i - 1]).MissStart));
-            Assert.That(SkillTrait<MobAimComponent>(skills[i]).MissEnd,
-                Is.LessThanOrEqualTo(SkillTrait<MobAimComponent>(skills[i - 1]).MissEnd));
-            Assert.That(SkillTrait<MobMoraleComponent>(skills[i]).Base,
-                Is.GreaterThanOrEqualTo(SkillTrait<MobMoraleComponent>(skills[i - 1]).Base));
+            Assert.That(levels[i].AimError, Is.LessThanOrEqualTo(levels[i - 1].AimError));
+            Assert.That(levels[i].ShootDelay, Is.LessThanOrEqualTo(levels[i - 1].ShootDelay));
             Assert.That(levels[i].GunneryError, Is.LessThanOrEqualTo(levels[i - 1].GunneryError));
             Assert.That(levels[i].Leading, Is.GreaterThanOrEqualTo(levels[i - 1].Leading));
             Assert.That(levels[i].Handling, Is.GreaterThanOrEqualTo(levels[i - 1].Handling));
@@ -57,7 +30,7 @@ public sealed partial class WGCrewTest
         }
 
         Assert.That(WGCrewSkills.Of(WGCrewSkill.Green).DodgesFire, Is.False);
-        Assert.That(SkillTrait<MobAimComponent>(WGCrewSkill.Elite).MissEnd, Is.Zero);
+        Assert.That(WGCrewSkills.Of(WGCrewSkill.Elite).AimError, Is.Zero);
 
         var deck = await CreateDeck(new Vector2(6, 0), 5, gravity: true);
         await Server.WaitAssertion(() =>
@@ -68,9 +41,6 @@ public sealed partial class WGCrewTest
             Assert.That(SEntMan.GetComponent<WGCrewComponent>(hand).Skill, Is.EqualTo(WGCrewSkill.Veteran));
             Server.System<WGCrewSetupSystem>().ApplyMission(hand, deck, new WGCrewMission { Group = "skill", Skill = WGCrewSkill.Green });
             Assert.That(SEntMan.GetComponent<WGCrewComponent>(hand).Skill, Is.EqualTo(WGCrewSkill.Green));
-            Assert.That(SEntMan.GetComponent<MobAimComponent>(hand).MissEnd,
-                Is.EqualTo(SkillTrait<MobAimComponent>(WGCrewSkill.Green).MissEnd), "The mission's skill reaches numob's aim.");
-            Assert.That(SEntMan.GetComponent<MobItemUseComponent>(hand).Treats, Is.False, "A green does not treat himself mid-fight.");
         });
     }
 

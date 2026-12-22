@@ -15,11 +15,6 @@
   accessGroups:
   - GeneralAccess
   - WGAsfCommand
-  special:
-  - !type:AddComponentSpecial
-    components:
-    - type: SpecialSectorStationRecord # a record at their own station, for ship doors, and none in the sector's
-      recordGeneration: NoRecord
 
 - type: playTimeTracker
   id: JobWGAsfEnvoy
@@ -125,11 +120,6 @@
   accessGroups:
   - GeneralAccess
   - WGAsfSecurity
-  special:
-  - !type:AddComponentSpecial
-    components:
-    - type: SpecialSectorStationRecord # a record at their own station, for ship doors, and none in the sector's
-      recordGeneration: NoRecord
 
 - type: playTimeTracker
   id: JobWGAsfEnforcer
@@ -240,11 +230,6 @@
   accessGroups:
   - GeneralAccess
   - WGAsfResearch
-  special:
-  - !type:AddComponentSpecial
-    components:
-    - type: SpecialSectorStationRecord # a record at their own station, for ship doors, and none in the sector's
-      recordGeneration: NoRecord
 
 - type: playTimeTracker
   id: JobWGAsfFieldResearcher
@@ -352,11 +337,6 @@
   accessGroups:
   - GeneralAccess
   - WGAsfCrew
-  special:
-  - !type:AddComponentSpecial
-    components:
-    - type: SpecialSectorStationRecord # a record at their own station, for ship doors, and none in the sector's
-      recordGeneration: NoRecord
 
 - type: playTimeTracker
   id: JobWGAsfColonist

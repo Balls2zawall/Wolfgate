@@ -45,11 +45,7 @@ public sealed partial class WGCavernEchoComponent : Component
     [DataField]
     public SoundSpecifier? LungeSound;
 
-    /// <summary>How long it keeps going for someone once they are out of earshot.</summary>
-    [DataField]
-    public TimeSpan PreyMemory = TimeSpan.FromSeconds(60);
-
-    /// <summary>Whom it is going for.</summary>
+    /// <summary>Whom it has gone for.</summary>
     [ViewVariables]
     public HashSet<EntityUid> Prey = new();
 }

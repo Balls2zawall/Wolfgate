@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Shared._WG.CharacterSize;
 using Content.Shared.Body.Part;
 using Content.Shared.Inventory;
 
@@ -8,123 +7,71 @@ namespace Content.Shared._WG.BodyRig;
 /// <summary>What the size and make-up of a body's art come to in play, against a human's.</summary>
 public static class BodyRigSize
 {
+    /// <summary>The pixels a human shows, over all facings.</summary>
+    private const float HumanArea = 1046f;
+
+    /// <summary>The steps a body's radius to its species' comes in.</summary>
+    private const float GirthStep = 0.15f;
+
+    /// <summary>The least of its species' radius a body is hit in.</summary>
+    private const float MinGirth = 0.75f;
+
+    private const float MinRadius = 0.25f;
+    private const float MaxRadius = 0.65f;
+
+    /// <summary>What a body needs more, for each time a human's size it is beyond the first.</summary>
+    private const float NeedShare = 0.5f;
+
+    private const float MassStep = 0.25f;
+    private const float MinMass = 0.5f;
+    private const float MaxMass = 2f;
+
     /// <summary>Counts what the parts of a body show, each by itself and all together.</summary>
     public static void Measure(BodyRigData rig)
     {
-        rig.Measurements = Dimensions(rig);
+        rig.Area = Silhouette(rig);
         foreach (var part in rig.Parts)
         {
             part.Area = BodyRigRules.SolidPixels(part);
         }
     }
 
-    /// <summary>Cache unscaled measurements on saved rigs and immutable editor snapshots only.</summary>
-    public static BodyMeasurements Snapshot(BodyRigData rig) => rig.Measurements ??= Dimensions(rig);
-
-    /// <summary>Apply the same validated sliders to stock and custom previews.</summary>
-    public static CharacterSizeMetrics Preview(BodyRigData? rig, (float Width, float Height) scale)
-        => (rig == null ? BodyMeasurements.Standard : Snapshot(rig)).Scale(scale);
-
-    /// <summary>All frames limit rendering. Temporary poses do not affect gameplay measurements.</summary>
-    public static BodyMeasurements Dimensions(BodyRigData rig)
+    /// <summary>
+    /// How many pixels a body shows over all facings, where its parts overlap only once: standing, or in whichever of
+    /// its frames shows the most. A pose counts only if it is kept while moving.
+    /// </summary>
+    public static int Silhouette(BodyRigData rig)
     {
-        if (rig.Measurements is { } known)
+        if (rig.Area is { } known)
             return known;
 
-        var bounds = CharacterFrame.Minimum;
-        var most = Shown(rig, ref bounds);
+        var most = Shown(rig);
         foreach (var animation in rig.Animations)
         {
-            var temporary = animation.Trigger == BodyRigTrigger.Pose && !animation.Stays;
-            if (temporary && rig.Canvas == BodyRigRules.FrameSize)
+            if (animation.Trigger == BodyRigTrigger.Pose && !animation.Stays)
                 continue;
 
             foreach (var frame in animation.Frames)
             {
-                var next = Shown(BodyRigPose.Apply(rig, frame), ref bounds);
-                if (!temporary)
-                    most = new BodyMeasurements(Math.Max(most.Pixels, next.Pixels), Math.Max(most.Solid, next.Solid),
-                        Math.Max(most.Width, next.Width), Math.Max(most.Height, next.Height));
+                most = Math.Max(most, Shown(BodyRigPose.Apply(rig, frame)));
             }
         }
 
-        return most with { Frame = bounds };
+        return most;
     }
 
-    private struct PixelBounds(int side)
+    private static int Shown(BodyRigData rig)
     {
-        private int _left = side, _top = side, _right = -1, _bottom = -1;
-
-        public int Width => _right - _left + 1;
-        public int Height => _bottom - _top + 1;
-
-        public void Include(int x, int y)
+        var shown = new bool[BodyRigRules.SheetBytes(rig.Canvas) / 4];
+        foreach (var part in rig.Parts)
         {
-            _left = Math.Min(_left, x);
-            _right = Math.Max(_right, x);
-            _top = Math.Min(_top, y);
-            _bottom = Math.Max(_bottom, y);
-        }
-    }
-
-    private enum Pixel : byte { Empty, Faint, Ornament, Physical }
-
-    /// <summary>Count overlapping layers once, keeping the strongest coverage at each pixel.</summary>
-    private static BodyMeasurements Shown(BodyRigData rig, ref CharacterFrame bounds)
-    {
-        var side = rig.Canvas;
-        var shown = new Pixel[BodyRigRules.SheetBytes(side) / 4];
-        var core = BodyRigRules.Core(rig);
-        for (var index = 0; index < rig.Parts.Count; index++)
-        {
-            var part = rig.Parts[index];
-            var physical = part.Kind != BodyRigKind.None || (core & (1UL << index)) != 0;
-            var opaque = physical ? Pixel.Physical : Pixel.Ornament;
             for (var i = 3; i < part.Pixels.Length; i += 4)
             {
-                var alpha = part.Pixels[i];
-                if (alpha == 0)
-                    continue;
-
-                var pixel = alpha >= BodyRigRules.SolidAlpha ? opaque : Pixel.Faint;
-                if (pixel > shown[i / 4])
-                    shown[i / 4] = pixel;
+                shown[i / 4] |= part.Pixels[i] >= BodyRigRules.SolidAlpha;
             }
         }
 
-        var visible = 0;
-        var solid = 0;
-        var width = 0;
-        var height = 0;
-        for (var facing = 0; facing < BodyRigRules.Facings; facing++)
-        {
-            var art = new PixelBounds(side);
-            var body = new PixelBounds(side);
-            for (var y = 0; y < side; y++)
-            for (var x = 0; x < side; x++)
-            {
-                var pixel = shown[BodyRigRules.PixelIndex(side, facing, x, y) / 4];
-                if (pixel == Pixel.Empty)
-                    continue;
-
-                art.Include(x, y);
-                if (pixel == Pixel.Faint)
-                    continue;
-
-                visible++;
-                if (pixel == Pixel.Physical)
-                {
-                    solid++;
-                    body.Include(x, y);
-                }
-            }
-
-            bounds = new CharacterFrame(Math.Max(bounds.Width, art.Width), Math.Max(bounds.Height, art.Height));
-            width = Math.Max(width, body.Width);
-            height = Math.Max(height, body.Height);
-        }
-
-        return new BodyMeasurements(visible, solid, width, height);
+        return shown.Count(pixel => pixel);
     }
 
     /// <summary>How many pixels a part shows over all facings.</summary>
@@ -133,17 +80,37 @@ public static class BodyRigSize
         return part.Area ?? BodyRigRules.SolidPixels(part);
     }
 
-    /// <summary>
-    /// How tough a limb is for its kind: what it takes before it is cut off, to a human's. A larger limb takes more in
-    /// steps; a smaller one takes as much as a human's.
-    /// </summary>
-    public static float Toughness(BodyRigPart part)
+    /// <summary>The radius of the circle a body is hit in, in steps from that of its species.</summary>
+    public static float Radius(int silhouette, float species)
     {
-        return Math.Max(1f, LimbSize(part));
+        var girth = MathF.Sqrt(silhouette / HumanArea) - 1f;
+        girth = Math.Max(MinGirth, 1f + MathF.Round(girth / GirthStep) * GirthStep);
+        return Math.Clamp(species * girth, Math.Min(species, MinRadius), Math.Max(species, MaxRadius));
     }
 
-    /// <summary>A limb's size for its kind in steps, to a human's. A part that isn't a limb has no size.</summary>
-    public static float LimbSize(BodyRigPart part)
+    /// <summary>What a body of a size uses of food, water, air and fuel, to what a human does.</summary>
+    public static float Needs(float size)
+    {
+        return 1f + (size - 1f) * NeedShare;
+    }
+
+    /// <summary>How much what it wears and holds slows a body of a size, to a human. A large one carries no more.</summary>
+    public static float Burden(float size)
+    {
+        return Math.Max(1f, 2f - size);
+    }
+
+    /// <summary>A body's size to a human's and its mass to that of its species, in steps.</summary>
+    public static float Mass(int silhouette)
+    {
+        return Math.Clamp(MathF.Round(silhouette / HumanArea / MassStep) * MassStep, MinMass, MaxMass);
+    }
+
+    /// <summary>
+    /// How tough a limb is for its kind, by its size in steps: what it takes before it is cut off, to a human's. A part
+    /// that isn't a limb has no size.
+    /// </summary>
+    public static float Toughness(BodyRigPart part)
     {
         // What the human's limb of its kind shows. There is no human tail or segment: an arm with its hand, a torso's half.
         var human = part.Kind switch

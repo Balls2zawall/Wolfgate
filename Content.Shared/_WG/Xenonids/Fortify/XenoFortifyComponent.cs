@@ -17,7 +17,7 @@ public sealed partial class XenoFortifyComponent : Component
     public bool Fortified;
 
     [DataField, AutoNetworkedField]
-    public int Armor = 10;
+    public int Armor = 30;
 
     [DataField, AutoNetworkedField]
     public int FrontalArmor = 5;

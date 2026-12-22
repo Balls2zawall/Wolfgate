@@ -183,8 +183,6 @@ public sealed class WGAugmentDoll : Control
         protected override void Draw(DrawingHandleScreen handle)
         {
             base.Draw(handle);
-            if (doll.MouseFilter == MouseFilterMode.Ignore)
-                return;
             if (doll.Selected is { } selected)
                 Outline(handle, selected, doll.SelectedColor);
             if (doll.Hovered is { } hovered && hovered != doll.Selected)

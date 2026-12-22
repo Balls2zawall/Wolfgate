@@ -1,5 +1,4 @@
 using Content.Server._WG.NpcCrew.Components;
-using Content.Server._WG.Numob;
 using Content.Server.NPC.Components;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared.Damage;
@@ -26,7 +25,6 @@ public sealed partial class WGCrewFriendlyFireSystem : EntitySystem
     [Dependency] private WGCrewAlertSystem _alerts = default!;
     [Dependency] private WGCrewEscortSystem _escorts = default!;
     [Dependency] private WGCrewSystem _crew = default!;
-    [Dependency] private NumobSystem _numob = default!;
     [Dependency] private WGCrewRallySystem _rally = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedProjectileSystem _projectiles = default!;
@@ -40,8 +38,7 @@ public sealed partial class WGCrewFriendlyFireSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<DamageableComponent, BeforeDamageChangedEvent>(OnDamage,
-            before: [typeof(WoundDamageRoutingSystem), typeof(InventorySystem), typeof(WGCrewSystem), typeof(WGRadioOperatorSystem),
-                typeof(Content.Server._WG.Traders.TraderFleeSystem)]);
+            before: [typeof(WoundDamageRoutingSystem), typeof(InventorySystem), typeof(WGCrewSystem), typeof(WGRadioOperatorSystem)]);
         SubscribeLocalEvent<DamageableComponent, DamageModifyEvent>(OnDamageModify);
         SubscribeLocalEvent<DamageableComponent, PreventCollideEvent>(OnCollision);
         SubscribeLocalEvent<WGCrewShipFireComponent, ShotAttemptedEvent>(OnShotAttempt);
@@ -109,7 +106,7 @@ public sealed partial class WGCrewFriendlyFireSystem : EntitySystem
             return;
         }
         // Hitscan names its gun as the origin; the wielder is the one who shot.
-        var shooter = TerminatingOrDeleted(origin) ? origin : _numob.Attacker(origin);
+        var shooter = _crew.Wielder(origin);
         if (args.Tool is { } tool && ProtectedShot(tool, ent.Owner) || Protected(origin, ent.Owner)
             || shooter != origin && Protected(shooter, ent.Owner))
         {
@@ -167,7 +164,7 @@ public sealed partial class WGCrewFriendlyFireSystem : EntitySystem
 
         if (origin is { } source && !TerminatingOrDeleted(source))
         {
-            var attacker = _numob.Attacker(source);
+            var attacker = _crew.Wielder(source);
             if (TryComp<WGCrewComponent>(attacker, out var dealer) && !HasComp<ActorComponent>(attacker))
                 return WGCrewSkills.Of(dealer).DamageDealt;
         }
@@ -190,15 +187,6 @@ public sealed partial class WGCrewFriendlyFireSystem : EntitySystem
     {
         return ProtectedShot(shooter, target)
             || !HasComp<ActorComponent>(shooter) && ProtectedCrew(shooter, target, shipWeapon: false);
-    }
-
-    /// <summary>
-    /// Whether a crewman counts another as its ally, by the rule its own weapons are held to: its crew, and anyone
-    /// authorized aboard or of a friendly faction, unless they attacked it or its crew.
-    /// </summary>
-    public bool IsCrewAlly(EntityUid crewman, EntityUid other)
-    {
-        return ProtectedCrew(crewman, other, shipWeapon: false);
     }
 
     private bool ProtectedShot(EntityUid source, EntityUid target)
@@ -243,7 +231,7 @@ public sealed partial class WGCrewFriendlyFireSystem : EntitySystem
                 alliedGrid = grid;
             }
         }
-        if (_factions.IsEntityFriendly(shooter, target) || _security.IsAuthorized(shooter, target))
+        if (_security.IsAuthorized(shooter, target) || _factions.IsEntityFriendly(shooter, target))
             return true;
         return alliedGrid is { } friendlyGrid
             && (_security.IsAuthorized(shooter, friendlyGrid) || _factions.IsEntityFriendly(shooter, friendlyGrid));
@@ -262,8 +250,12 @@ public sealed partial class WGCrewFriendlyFireSystem : EntitySystem
     /// <summary>Whether the target attacked this crewman or its crew, or was declared a hostile boarder.</summary>
     private bool Attacked(EntityUid shooter, WGCrewComponent crew, EntityUid? home, EntityUid target)
     {
-        if (_crew.HasGrudge(shooter, target))
-            return true;
+        if (TryComp<NPCRetaliationComponent>(shooter, out var retaliation))
+        {
+            var memories = retaliation.AttackMemories;
+            if (memories.TryGetValue(target, out var until) && _timing.CurTime < until)
+                return true;
+        }
         return home is { } grid && _alerts.IsSharedHostile(grid, crew.Group, target)
             || _security.IsHostileVisitor(shooter, target);
     }

@@ -195,8 +195,7 @@ public sealed partial class RMCSizeStunSystem : EntitySystem
     /// </summary>
     public void KnockBack(EntityUid target, MapCoordinates? knockedBackFrom, float knockBackPowerMin = 1f, float knockBackPowerMax = 1f, float knockBackSpeed = 5f, bool ignoreSize = false)
     {
-        // Only xenos carry a size here, so any other mob counts as small enough.
-        if (!ignoreSize && (TryComp<RMCSizeComponent>(target, out var size) ? size.Size >= RMCSizes.Big : !HasComp<MobStateComponent>(target)))
+        if ((!TryComp<RMCSizeComponent>(target, out var size) || size.Size >= RMCSizes.Big) && !ignoreSize)
             return;
 
         if (knockedBackFrom == null)

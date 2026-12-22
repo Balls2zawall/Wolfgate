@@ -34,20 +34,6 @@ public sealed partial class FaunaLineAttackSystem : EntitySystem
         SubscribeLocalEvent<FaunaLineAttackComponent, FaunaLineAttackActionEvent>(OnAction);
     }
 
-    /// <summary>Discard pending strikes and their visual cues.</summary>
-    internal void Cancel(Entity<FaunaLineAttackComponent> ent)
-    {
-        var (uid, comp) = ent;
-        if (comp.FireAt != null)
-            StopJitter((uid, comp));
-
-        comp.FireAt = null;
-        comp.Tiles.Clear();
-        comp.StrikeTiles.Clear();
-        comp.IdleAt = TimeSpan.Zero;
-        _appearance.SetData(uid, FaunaLineAttackVisuals.State, FaunaLineAttackState.Idle);
-    }
-
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -67,7 +53,14 @@ public sealed partial class FaunaLineAttackSystem : EntitySystem
 
             if (_mobState.IsDead(uid))
             {
-                Cancel((uid, comp));
+                if (comp.FireAt != null)
+                    StopJitter((uid, comp));
+
+                comp.FireAt = null;
+                comp.Tiles.Clear();
+                comp.StrikeTiles.Clear();
+                comp.IdleAt = TimeSpan.Zero;
+                _appearance.SetData(uid, FaunaLineAttackVisuals.State, FaunaLineAttackState.Idle);
                 continue;
             }
 

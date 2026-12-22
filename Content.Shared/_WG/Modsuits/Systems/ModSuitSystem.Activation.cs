@@ -277,8 +277,7 @@ public sealed partial class ModSuitSystem
         _appearance.SetData(part, ModSuitVisuals.Sealed, sealing);
         _hideLayer.SetWearerLayersHidden(part, true);
 
-        // From the server alone, as the deploy sounds are.
-        if (silent || _net.IsClient || suit.Comp.Wearer is not { } wearer)
+        if (silent || suit.Comp.Wearer is not { } wearer)
             return;
 
         _audio.PlayPvs(part.Comp.SealSound, wearer);

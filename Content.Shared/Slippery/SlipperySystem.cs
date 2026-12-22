@@ -114,11 +114,7 @@ public sealed partial class SlipperySystem : EntitySystem
 
         if (TryComp(other, out PhysicsComponent? physics) && !HasComp<SlidingComponent>(other))
         {
-            // WOLFGATE(CharacterSize) START: adjust the launch without changing the surface or knockdown duration
-            // _physics.SetLinearVelocity(other, physics.LinearVelocity * component.SlipData.LaunchForwardsMultiplier, body: physics);
-            var momentum = EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().SlipMomentum(other);
-            _physics.SetLinearVelocity(other, physics.LinearVelocity * component.SlipData.LaunchForwardsMultiplier * momentum, body: physics);
-            // WOLFGATE END
+            _physics.SetLinearVelocity(other, physics.LinearVelocity * component.SlipData.LaunchForwardsMultiplier, body: physics);
 
             if (component.SlipData.SuperSlippery && requiresContact)
             {

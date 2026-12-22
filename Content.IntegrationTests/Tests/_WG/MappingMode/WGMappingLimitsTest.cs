@@ -37,17 +37,21 @@ public sealed class WGMappingLimitsTest
   - type: GameRule
 ";
 
-    private static RequestPlaceEntitiesEvent PlaceEntity(NetCoordinates coords, string prototype) => new()
+    private static MsgPlacement PlaceEntity(NetCoordinates coords, string prototype) => new()
     {
-        Prototype = prototype,
-        Coordinates = new List<NetCoordinates> { coords },
+        PlaceType = PlacementManagerMessage.RequestPlacement,
+        EntityTemplateName = prototype,
+        NetCoordinates = coords,
+        Align = "None",
     };
 
-    private static RequestPlaceTilesEvent PlaceTile(NetCoordinates coords, int tile) => new()
+    private static MsgPlacement PlaceTile(NetCoordinates coords, int tile) => new()
     {
+        PlaceType = PlacementManagerMessage.RequestPlacement,
+        IsTile = true,
         TileType = tile,
-        CreateGrid = true,
-        Coordinates = new List<NetCoordinates> { coords },
+        NetCoordinates = coords,
+        Align = "None",
     };
 
     [Test]
@@ -308,13 +312,14 @@ public sealed class WGMappingLimitsTest
             Assert.That(mapSys.TryGetTileRef(grid, entMan.GetComponent<MapGridComponent>(grid), new Vector2i(1, 0), out var kept) && !kept.Tile.IsEmpty, Is.True);
 
             // The engine's area erase is refused at any size; Erase mode's tools request takes its place.
-            var erase = new RequestEraseRectEvent
+            var erase = new MsgPlacement
             {
-                Center = OnMap(3.5f, 0.5f),
-                Size = new Vector2(1e6f, 1e6f),
+                PlaceType = PlacementManagerMessage.RequestRectRemove,
+                NetCoordinates = OnMap(3.5f, 0.5f),
+                RectSize = new Vector2(1e6f, 1e6f),
             };
             Assert.That(mapping.AllowPlacement(a, erase), Is.False);
-            erase.Size = new Vector2(2f, 2f);
+            erase.RectSize = new Vector2(2f, 2f);
             Assert.That(mapping.AllowPlacement(a, erase), Is.False);
 
             var survivor = entMan.SpawnEntity("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(3.5f, 0.5f)));

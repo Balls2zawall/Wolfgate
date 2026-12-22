@@ -176,10 +176,7 @@ public abstract partial class SharedTurbineSystem : EntitySystem
         if (comp.Ruined)
         {
             comp.Ruined = false;
-            // WOLFGATE(Power) START: a mended turbine gets half its blades back and stays shut until it is set up
-            // if (comp.BladeHealth <= 0) { comp.BladeHealth = 1; }
-            WgMendRuined((ent.Owner, comp), args.User);
-            // WOLFGATE END
+            if (comp.BladeHealth <= 0) { comp.BladeHealth = 1; }
             UpdateHealthIndicators(ent.Owner, comp);
             return;
         }

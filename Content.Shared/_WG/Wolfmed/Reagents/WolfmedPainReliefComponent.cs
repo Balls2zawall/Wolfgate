@@ -68,9 +68,6 @@ public sealed partial class WolfmedPainReliefComponent : Component
     [AutoNetworkedField]
     public TimeSpan? EmergencyEnds;
 
-    /// <summary>Continuous exposure cannot trigger repeated emergency windows.</summary>
-    public TimeSpan EmergencyLockUntil;
-
     /// <summary>End of the crash that follows an emergency window. Downed for its duration.</summary>
     [AutoNetworkedField]
     public TimeSpan? CrashEnds;
@@ -84,7 +81,7 @@ public sealed partial class WolfmedPainReliefComponent : Component
     /// this share of the rest, so a second and third painkiller help less and less instead of adding up.
     /// </summary>
     [DataField]
-    public float StackShare = 0.15f;
+    public float StackShare = 0.35f;
 
     /// <summary>Sedation lost per second while it is above its target (M2: the target, not "no dose").</summary>
     [DataField]
@@ -100,7 +97,7 @@ public sealed partial class WolfmedPainReliefComponent : Component
 
     /// <summary>Movement speed multiplier at full sedation.</summary>
     [DataField]
-    public float SedationSlowdown = 0.35f;
+    public float SedationSlowdown = 0.55f;
 
     /// <summary>Sedation past which breathing is depressed.</summary>
     [DataField]
@@ -112,5 +109,5 @@ public sealed partial class WolfmedPainReliefComponent : Component
 
     /// <summary>How long the crash holds the body Downed, unless the other inputs say worse.</summary>
     [DataField]
-    public TimeSpan CrashDuration = TimeSpan.FromSeconds(15);
+    public TimeSpan CrashDuration = TimeSpan.FromSeconds(10);
 }

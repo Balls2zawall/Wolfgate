@@ -57,7 +57,7 @@
   description: trait-wg-rad-fiend-desc
   category: Physical
   cost: 6
-  # One damage trait per character, to keep the points honest.
+  # Each of these is its own DamageProtectionBuff, and a mob holds only one.
   mutuallyExclusiveTraits:
   - HardenedLymphocytes
   - WGFragility

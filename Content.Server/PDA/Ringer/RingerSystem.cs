@@ -65,8 +65,7 @@ namespace Content.Server.PDA.Ringer
         {
             EnsureComp<ActiveRingerComponent>(uid);
 
-            // WOLFGATE: "your PDA vibrates" goes to whoever carries it, not to everyone standing near
-            _popupSystem.PopupEntity(Loc.GetString("comp-ringer-vibration-popup"), uid, WgCarrier(uid), false, PopupType.Small);
+            _popupSystem.PopupEntity(Loc.GetString("comp-ringer-vibration-popup"), uid, Filter.Pvs(uid, 0.05f), false, PopupType.Small);
 
             UpdateRingerUserInterface(uid, ringer, true);
         }
@@ -78,25 +77,10 @@ namespace Content.Server.PDA.Ringer
 
             EnsureComp<ActiveRingerComponent>(ent);
 
-            // WOLFGATE: the ring from a message, like the one above, only tells the carrier
-            _popupSystem.PopupEntity(Loc.GetString("comp-ringer-vibration-popup"), ent, WgCarrier(ent), false, PopupType.Medium);
+            _popupSystem.PopupEntity(Loc.GetString("comp-ringer-vibration-popup"), ent, Filter.Pvs(ent, 0.05f), false, PopupType.Medium);
 
             UpdateRingerUserInterface(ent, ent.Comp, true);
         }
-
-        // WOLFGATE START: finds the player carrying a ringer, however many bags deep; nobody for one lying around
-        private Filter WgCarrier(EntityUid uid)
-        {
-            var filter = Filter.Empty();
-            for (var parent = Transform(uid).ParentUid; parent.IsValid(); parent = Transform(parent).ParentUid)
-            {
-                if (TryComp(parent, out ActorComponent? actor))
-                    return filter.AddPlayer(actor.PlayerSession);
-            }
-
-            return filter;
-        }
-        // WOLFGATE END
 
         private void UpdateRingerUserInterfaceDriver(EntityUid uid, RingerComponent ringer, RingerRequestUpdateInterfaceMessage args)
         {

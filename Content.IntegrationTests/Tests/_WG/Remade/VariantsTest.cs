@@ -294,33 +294,29 @@ public sealed class VariantsTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             WGRemadeDirectorTest.LayDeck(pair, map);
             var crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            // Keep the target alive through both approaches.
+            // The slasher comes round through the gap; a dead crewman puts the brute to sleep before it reaches the wall.
             entMan.System<GodmodeSystem>().EnableGodmode(crewman);
         });
 
         // Railings the navmesh missed, tagged as walls: what a wall the navmesh missed would be.
         await FreezeNavmesh(pair, map);
         var rails = await RailingLine(pair, map, -22, 22, true);
-        // Both can slide along the wall. Test them in turn so the breach belongs to the right mob.
-        var start = WGRemadeDirectorTest.At(map, 0, 9);
-        await server.WaitPost(() => slasher = entMan.SpawnEntity("WGRemadeSlasher", start));
-        await WGRemadeDirectorTest.RunUntil(pair, () => entMan.GetComponent<TransformComponent>(slasher).Coordinates.Y < 6.5f, 30);
-        await server.WaitAssertion(() =>
-            Assert.That(entMan.GetComponent<TransformComponent>(slasher).Coordinates.Y, Is.LessThan(6.5f), "The slasher never reached the wall."));
-        await pair.RunSeconds(12f);
-        await server.WaitAssertion(() =>
+        var left = rails.Take(21).ToList();
+        var right = rails.Skip(24).ToList();
+        await server.WaitPost(() =>
         {
-            Assert.That(rails.Any(rail => entMan.Deleted(rail)), Is.False, "a slasher broke a wall.");
-            entMan.DeleteEntity(slasher);
-            brute = entMan.SpawnEntity("WGRemadeBruteFlesh", start);
+            slasher = entMan.SpawnEntity("WGRemadeSlasher", WGRemadeDirectorTest.At(map, -10, 9));
+            brute = entMan.SpawnEntity("WGRemadeBruteFlesh", WGRemadeDirectorTest.At(map, 10, 9));
         });
 
-        await WGRemadeDirectorTest.RunUntil(pair, () => rails.Any(rail => entMan.Deleted(rail)), 90);
+        await WGRemadeDirectorTest.RunUntil(pair, () => right.Any(rail => entMan.Deleted(rail)), 90);
+        await pair.RunSeconds(8f);
 
         await server.WaitAssertion(() =>
         {
             entMan.System<PathfindingSystem>().PauseUpdating = false;
-            Assert.That(rails.Any(rail => entMan.Deleted(rail)), Is.True, $"the brute never went through the wall: {WGRemadeDirectorTest.Describe(pair, brute)}");
+            Assert.That(right.Any(rail => entMan.Deleted(rail)), Is.True, $"the brute never went through the wall: {WGRemadeDirectorTest.Describe(pair, brute)}");
+            Assert.That(left.Any(rail => entMan.Deleted(rail)), Is.False, "a slasher broke a wall.");
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
             server.CfgMan.SetCVar(CCVars.NPCEnabled, false);
         });

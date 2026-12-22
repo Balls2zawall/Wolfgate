@@ -54,9 +54,8 @@ public sealed class SuitPieceSwapTest
         await pair.CleanReturnAsync();
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task TakingOffHardsuitReturnsHat(bool deletingWearer)
+    [Test]
+    public async Task TakingOffHardsuitReturnsHat()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -75,14 +74,6 @@ public sealed class SuitPieceSwapTest
             Assert.That(inventory.TryEquip(mob, hardsuit, "outerClothing", silent: true, force: true));
 
             entMan.EventBus.RaiseLocalEvent(hardsuit, new ToggleClothingEvent { Performer = mob });
-            Assert.That(inventory.TryGetSlotEntity(mob, "head", out var helmet) && helmet != hat);
-            if (deletingWearer)
-            {
-                entMan.DeleteEntity(mob);
-                Assert.That(entMan.EntityExists(hat), Is.False, "The covered hat should be deleted with its wearer.");
-                return;
-            }
-
             Assert.That(inventory.TryUnequip(mob, "outerClothing", silent: true, force: true));
             Assert.That(inventory.TryGetSlotEntity(mob, "head", out var head) && head == hat, "the beret should be back on");
         });

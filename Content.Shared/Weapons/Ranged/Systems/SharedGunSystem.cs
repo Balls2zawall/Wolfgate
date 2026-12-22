@@ -854,10 +854,6 @@ public abstract partial class SharedGunSystem : EntitySystem
 
     public void RefreshModifiers(Entity<GunComponent?> gun, EntityUid? User = null) // GoobStation change - User for NoWieldNeeded
     {
-        // WOLFGATE(Weapons): unequipping during deletion must not add attachment components back to a terminating entity
-        if (TerminatingOrDeleted(gun.Owner))
-            return;
-
         if (!Resolve(gun, ref gun.Comp))
             return;
 

@@ -57,9 +57,6 @@ public sealed class WolfgateSkin
     public required Color ContextPressed { get; init; }
     public required Color ChatBackground { get; init; }
     public required Color Selection { get; init; }
-
-    /// <summary>Whether the lobby title has a neon spectrum rule, with its drift and effects (TitleScreen).</summary>
-    public bool NeonTitleRule { get; init; }
 }
 
 public static class WolfgateSkins
@@ -134,7 +131,6 @@ public static class WolfgateSkins
     public static readonly WolfgateSkin Retro = new()
     {
         Id = "WolfgateRetro",
-        NeonTitleRule = true,
         Name = "wg-ui-style-retro",
         TexturePath = "/Textures/_WG/Stylesheets/Interface/WolfgateRetro/Style/",
         HudTheme = "WGRetroTheme",

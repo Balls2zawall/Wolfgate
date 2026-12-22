@@ -158,7 +158,6 @@ public sealed class DependenceTest
                 ("WGDependentOpioid", "WGBaggieHeroinCut", "WGNeurowareStickNullLoopCopy", WGDrugFamily.Opioid),
                 ("WGDependentEmpathogen", "WGVialHaloCut", "WGNeurowareStickHaloCopy", WGDrugFamily.Empathogen),
                 ("WGDependentCannabinoid", "Joint", "WGNeurowareStickIdleCopy", WGDrugFamily.Cannabinoid),
-                ("WGDependentNicotine", "CigPackGreen", "WGNeurowareStickSmoke", WGDrugFamily.Nicotine),
             };
 
             foreach (var (trait, gear, hostGear, family) in traits)

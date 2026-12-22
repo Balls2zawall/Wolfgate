@@ -17,8 +17,7 @@ public enum RadarBlipShape
     Hexagon,
     Arrow,
     Ring,
-    WGPyramid, // WOLFGATE(Pyramid): the Pyramid's own signature, drawn by ShuttleNavControl.Pyramid.cs
-    WGRift // WOLFGATE(Rests): a rift's own signature, drawn by ShuttleNavControl.Rift.cs
+    WGPyramid // WOLFGATE(Pyramid): the Pyramid's own signature, drawn by ShuttleNavControl.Pyramid.cs
 }
 
 [Serializable, NetSerializable]

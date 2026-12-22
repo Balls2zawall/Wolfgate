@@ -348,10 +348,7 @@
   components:
   - type: DamageProtectionBuff
     modifiers:
-      # WOLFGATE(Traits) START: its own key, since Dermal Armor is dermal and two modifiers under one key would not merge
-      # dermal:
-      lymphocytes:
-      # WOLFGATE END
+      dermal:
         id: HardenedLymphocytesTrait
         flatReductions:
           Radiation: 1

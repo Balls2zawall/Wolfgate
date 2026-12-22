@@ -2,7 +2,6 @@ using Content.Shared._WG.RMCCore.Animations;
 using Content.Shared._WG.Xenonids.Construction.Nest;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.Spray;
-using Content.Shared._WG.Xenonids.Wild;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -36,8 +35,7 @@ public sealed partial class AcidPillarSystem : EntitySystem
         if (_mobState.IsDead(target) || HasComp<XenoNestedComponent>(target))
             return false;
 
-        // Wild xenos belong to no hive, so they are allies by kind.
-        if (_hive.FromSameHiveOrAlly(pillar, target) || HasComp<WGXenoWildComponent>(target))
+        if (_hive.FromSameHiveOrAlly(pillar, target))
         {
             return HasComp<XenoComponent>(target) &&
                    TryComp(target, out FlammableComponent? flammable) &&
